@@ -2,13 +2,14 @@
   "manifest_version": 3,
   "name": "La Rambla Cleaner",
   "description": "Hide ignored users and filter discussion categories on fcbarca.com.",
-  "version": "2.4.8",
+  "version": "2.4.10",
   "minimum_chrome_version": "88",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
     "*://www.fcbarca.com/*",
+    "*://fcbarca.com/*",
     "https://identitytoolkit.googleapis.com/*",
     "https://*.cloudfunctions.net/*",
     "https://firestore.googleapis.com/*"
@@ -25,7 +26,8 @@
   "content_scripts": [
     {
       "matches": [
-        "*://www.fcbarca.com/*"
+        "*://www.fcbarca.com/*",
+        "*://fcbarca.com/*"
       ],
       "js": [
         "src/keyword-cache.js",

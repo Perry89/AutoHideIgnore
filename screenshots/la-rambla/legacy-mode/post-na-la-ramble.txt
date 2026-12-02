@@ -1,0 +1,19 @@
+Mała aktualizacja La Rambla Cleanera po liftingu FCBarca.com 🙂
+
+Największa nowość to opcjonalny Legacy Mode dla tych, którzy tęsknią za poprzednim wyglądem. Klasyczne bordowe menu, stadion w tle i osobne karty wpisów — wygląd inspirowany starą Ramblą, z obsługą trybu dziennego i nocnego. Włączacie go jednym przełącznikiem w menu dodatku.
+
+Co jeszcze poprawiłem:
+• Obsługa nowego blokowania użytkowników. Znika również komunikat „Post zablokowanego użytkownika / Odblokuj @…”, a nie tylko treść wpisu.
+• Dostosowanie dotychczasowych funkcji do nowej strony: kategorii i filtrowania tematów, ukrywania wzmianek o zablokowanych, komentarzy z postami z X oraz Borneo Tłumacza.
+• Ukrywane wpisy nie zostawiają pustych miejsc; w Legacy Mode znikają też puste przerwy po reklamach zablokowanych przez adblocka.
+• Czytelniejsze zagnieżdżone odpowiedzi: mniejsze wcięcia, bez nakładających się teł i bordowego paska zaznaczenia.
+• Kategorie dopasowane do jasnego i ciemnego motywu oraz polskie przyciski tłumacza.
+• Obsługa wpisów i odpowiedzi doładowywanych podczas przewijania.
+
+Screeny:
+Panel dodatku: https://zapodaj.net/plik-5QGWJQB1HA
+Legacy Mode — dzień: https://zapodaj.net/plik-vn6Ne2KoGD
+Legacy Mode — noc: https://zapodaj.net/plik-J8U6tR23d6
+Zagnieżdżone odpowiedzi: https://zapodaj.net/plik-aTc6oyBNkI
+
+Na razie pokazuję podgląd zmian — paczka z aktualizacją będzie po zakończeniu poprawek. Dajcie znać, co jeszcze wymaga dopracowania 🙂

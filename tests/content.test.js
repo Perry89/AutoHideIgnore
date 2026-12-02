@@ -4,7 +4,7 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 
 const source = fs.readFileSync("src/content.js", "utf8");
-const context = vm.createContext({ URL });
+const context = vm.createContext({ URL, COMMENT_SELECTOR: ".comment, [id^='comment-']" });
 vm.runInContext(
     source.slice(source.indexOf("function ownCommentNode("), source.indexOf("const borneoOriginalContents")) +
     source.slice(source.indexOf("function hasXPost("), source.indexOf("function renderBorneoCorrection(")),
@@ -73,7 +73,7 @@ test("recognizes new multiword topics across categories", () => {
 
 const ignoredContext = vm.createContext({});
 vm.runInContext(
-    source.slice(source.indexOf("const SITE_IGNORED_COMMENT_SELECTOR"), source.indexOf("const categoryOrder")) +
+    source.slice(source.indexOf("const COMMENT_SELECTOR"), source.indexOf("const categoryOrder")) +
     source.slice(source.indexOf("function normalize(text)"), source.indexOf("async function storageGet")) +
     source.slice(source.indexOf("function ignoredCommentMarkerText"), source.indexOf("function normalCommentAuthorContainsUsername")) +
     source.slice(source.indexOf("function ownCommentNode"), source.indexOf("const borneoOriginalContents")),

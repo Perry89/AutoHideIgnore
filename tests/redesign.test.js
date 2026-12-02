@@ -1,0 +1,152 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const { parseHTML } = require('linkedom');
+
+// Structure observed on La Rambla and article discussions after the redesign.
+function post(id, user, text, replies = '') {
+    return `<div id="comment-${id}"><span id="discussion-${id}"></span><div class="contents"><div class="flex">
+    <a href="/users/${user}"><img alt="${user}"></a><div class="min-w-0">
+    <div class="mb-2 flex"><div class="flex"><div class="relative"><a class="font-semibold" href="/users/${user}">${user}</a></div><div><a href="/la-rambla/discussion/${id}"><time>1 min temu</time></a></div></div><button aria-label="Więcej"></button></div>
+    <div><div class="overflow-hidden"><p class="font-reading">${text}</p></div></div></div></div></div>${replies}</div>`;
+}
+function setup(html, settings = {}) {
+    const { document } = parseHTML(`<html><body>${html}</body></html>`);
+    const values = { borneoTranslatorEnabled: true, ...settings };
+    const context = vm.createContext({ document, URL, console, chrome: {
+        runtime: { id: 'test', sendMessage: async () => ({ translation: 'Poprawiony tekst @Test' }) },
+        storage: { local: { get: async key => ({ [key]: values[key] }), set: async data => Object.assign(values, data) } }
+    }});
+    const source = fs.readFileSync('src/content.js', 'utf8');
+    vm.runInContext(source.slice(0, source.indexOf('if (document.readyState')), context);
+    return { document, context, values, process: () => context.processComments() };
+}
+
+test('new blocked notice is hidden, cached for mentions, and restored after unblock without detaching React nodes', async () => {
+    const fixture = setup(`<div id="comment-1"><div>Post zablokowanego użytkownika</div><div>Odblokuj <button>@Luciano99</button>, aby zobaczyć treść.</div></div>` + post(2, 'Reader', '<a href="/users/Luciano99">@Luciano99</a> hej'), { mentionIgnoreEnabled: true });
+    await fixture.process();
+    assert.equal(fixture.document.getElementById('comment-1').style.display, 'none');
+    assert.equal(fixture.document.getElementById('comment-2').style.display, 'none');
+    assert.ok(fixture.values.ignoredUsernames.includes('luciano99'));
+    fixture.document.getElementById('comment-1').innerHTML = post(3, 'Luciano99', 'Już odblokowany').replace('id="comment-3"', 'id="other"');
+    await fixture.process();
+    assert.equal(fixture.document.getElementById('comment-1').style.display, '');
+    assert.equal(fixture.document.getElementById('comment-2').style.display, '');
+});
+
+test('quoted blocking notices remain visible and nested reply authors, labels and X embeds stay isolated', async () => {
+    const quote = 'Post zablokowanego użytkownika Odblokuj @Luciano99, aby zobaczyć treść.';
+    const fixture = setup(post(1, 'Reader', quote, post(2, 'Borneo', 'Trump i Putin', post(3, 'Other', '<a href="https://x.com/test/status/123">X</a>'))), { hideXPostsEnabled: true });
+    await fixture.process();
+    assert.equal(fixture.document.getElementById('comment-1').style.display, '');
+    assert.equal(fixture.document.getElementById('comment-2').style.display, '');
+    assert.equal(fixture.document.getElementById('comment-3').style.display, 'none');
+    assert.equal(fixture.document.getElementById('comment-1').querySelector('.la-rambla-cleaner-category-label').textContent, 'inny');
+    assert.equal(fixture.document.getElementById('comment-2').querySelector('.la-rambla-cleaner-category-label').textContent, 'polityka');
+    assert.equal(fixture.document.querySelectorAll('.borneo-translator').length, 1);
+    assert.equal(fixture.document.querySelector('.borneo-translator').closest('[id^="comment-"]').id, 'comment-2');
+    fixture.values.hideXPostsEnabled = false;
+    await fixture.process();
+    assert.equal(fixture.document.getElementById('comment-3').style.display, '');
+});
+
+test('categories filter dynamically loaded redesigned posts and toggles restore them', async () => {
+    const fixture = setup(post(1, 'Reader', 'mecz Barcelona gol'), { ignoredCategories: ['polityka'] });
+    await fixture.process();
+    fixture.document.body.insertAdjacentHTML('beforeend', post(2, 'Other', 'Trump i Putin'));
+    await fixture.process();
+    assert.equal(fixture.document.getElementById('comment-2').style.display, 'none');
+    fixture.values.categorizationEnabled = false;
+    await fixture.process();
+    assert.equal(fixture.document.getElementById('comment-2').style.display, '');
+    assert.equal(fixture.document.querySelectorAll('.la-rambla-cleaner-category-label').length, 0);
+});
+
+test('new hot discussion cards hide cached blocked authors and restore after unblock', async () => {
+    const fixture = setup(`<a href="https://www.fcbarca.com/news/test#comment-123"><div><img alt="Luciano99"><span>Luciano99</span></div><blockquote>tekst</blockquote></a>`);
+    vm.runInContext('ignoredUsernamesCache.add("luciano99")', fixture.context);
+    await fixture.process();
+    assert.equal(fixture.document.querySelector('a').style.display, 'none');
+    vm.runInContext('ignoredUsernamesCache.clear()', fixture.context);
+    await fixture.process();
+    assert.equal(fixture.document.querySelector('a').style.display, '');
+});
+
+test('Borneo correction preserves new profile links, creates current URLs, and restores original content', async () => {
+    const fixture = setup(post(1, 'Borneo', 'oryginalny <a href="/users/Test">@Test</a>'));
+    await fixture.process();
+    const content = fixture.context.commentContent(fixture.document.getElementById('comment-1'));
+    fixture.context.renderBorneoCorrection(content, 'Poprawiony tekst @Test @Nowy https://example.com.');
+    assert.equal(content.querySelector('a').getAttribute('href'), '/users/Test');
+    assert.equal(content.querySelectorAll('a')[1].getAttribute('href'), '/users/Nowy');
+    fixture.values.borneoTranslatorEnabled = false;
+    await fixture.process();
+    assert.match(content.textContent, /oryginalny/);
+    assert.equal(fixture.document.querySelector('.borneo-translator'), null);
+});
+
+
+test('blocked reply notices use Komentarz and do not hide unrelated parent authors', async () => {
+    const fixture = setup(post(1, 'Reader', 'Zwykły rodzic',
+        `<div id="comment-2"><div>Komentarz zablokowanego użytkownika</div><div>Odblokuj <a href="/users/Borneo">@Borneo</a>, aby zobaczyć treść.</div></div>` +
+        post(3, 'Other', '<a href="/users/Borneo">@Borneo</a> odpowiedź')), { mentionIgnoreEnabled: true });
+    await fixture.process();
+    assert.equal(fixture.document.getElementById('comment-1').style.display, '');
+    assert.equal(fixture.document.getElementById('comment-2').style.display, 'none');
+    assert.equal(fixture.document.getElementById('comment-3').style.display, 'none');
+});
+
+test('category filters collapse feed padding and restore the row without hiding shared reply lists', async () => {
+    const fixture = setup(`<div class="flex flex-col"><div class="py-8 border-t">${post(1, 'Reader', 'Trump Putin')}</div><div class="py-8">${post(2, 'Other', 'hej')}</div></div>`, { ignoredCategories: ['polityka'] });
+    await fixture.process();
+    const row = fixture.document.getElementById('comment-1').parentElement;
+    assert.equal(row.style.display, 'none');
+    fixture.values.ignoredCategories = [];
+    await fixture.process();
+    assert.equal(row.style.display, '');
+    assert.equal(fixture.document.getElementById('comment-2').style.display, '');
+});
+
+
+test('a reused feed row is restored when React replaces its hidden comment', async () => {
+    const fixture = setup(`<div class="flex flex-col"><div class="py-8">${post(1, 'Reader', 'Trump Putin')}</div></div>`, { ignoredCategories: ['polityka'] });
+    await fixture.process();
+    const row = fixture.document.getElementById('comment-1').parentElement;
+    assert.equal(row.style.display, 'none');
+    row.innerHTML = post(2, 'Other', 'Widoczny komentarz');
+    await fixture.process();
+    assert.equal(row.style.display, '');
+});
+
+test('Legacy Mode preserves site nodes, survives new comments, and switches off without touching filters', async () => {
+    const fixture = setup(`<header data-site-header="true"><nav><a href="/la-rambla">La Rambla</a></nav></header>
+        <main><div class="container"><div><div><div><h1><a href="/la-rambla">La Rambla</a></h1></div></div></div>
+        <div class="grid"><aside>Sidebar</aside><section><div><textarea>Draft</textarea><div><div class="feed-items"><div class="flex flex-col"><div class="py-8">${post(1, 'Reader', 'Trump Putin', post(2, 'Other', 'hej'))}</div></div></div></div></div></section></div></div></main>`, { ignoredCategories: ['polityka'] });
+    const comment = fixture.document.getElementById('comment-1');
+    const editor = fixture.document.querySelector('textarea');
+    await fixture.process();
+    assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-legacy'), false);
+    fixture.values.legacyModeEnabled = true;
+    await fixture.process();
+    assert.equal(fixture.document.documentElement.getAttribute('data-lrc-legacy'), 'true');
+    assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-rambla'), true);
+    assert.equal(fixture.document.getElementById('comment-1'), comment);
+    assert.equal(fixture.document.querySelector('textarea'), editor);
+    assert.equal(editor.textContent, 'Draft');
+    assert.equal(comment.getAttribute('data-lrc-card'), 'top');
+    assert.equal(fixture.document.getElementById('comment-2').getAttribute('data-lrc-card'), 'reply');
+    assert.equal(comment.parentElement.style.display, 'none');
+    fixture.document.querySelector('.feed-items > div').insertAdjacentHTML('beforeend', `<div class="py-8">${post(3, 'New', 'Nowy wpis')}</div>`);
+    await fixture.process();
+    assert.equal(fixture.document.getElementById('comment-3').getAttribute('data-lrc-card'), 'top');
+    const author = fixture.document.getElementById('comment-3').querySelector('a.font-semibold');
+    author.classList.add('text-brand-navy');
+    await fixture.process();
+    assert.equal(fixture.document.getElementById('comment-3').getAttribute('data-lrc-theme'), 'light');
+    fixture.values.legacyModeEnabled = false;
+    await fixture.process();
+    assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-legacy'), false);
+    assert.equal(comment.parentElement.style.display, 'none');
+    assert.equal(fixture.document.querySelector('textarea'), editor);
+});
