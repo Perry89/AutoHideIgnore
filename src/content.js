@@ -2,6 +2,7 @@ const isFirefox = typeof browser !== "undefined";
 const ext = isFirefox ? browser : chrome;
 
 const STORAGE_KEYS = {
+    legacyModeEnabled: "legacyModeEnabled",
     hideXPostsEnabled: "hideXPostsEnabled",
     borneoTranslatorEnabled: "borneoTranslatorEnabled",
     categories: "ignoredCategories",
@@ -15,8 +16,12 @@ let ignoredUserIdsCache = new Set();
 let ignoredUsernamesCache = new Set();
 let usernameToIdMap = new Map();
 
-const SITE_IGNORED_COMMENT_SELECTOR = ".comment--ignored, .comment--hidden, .comment-hidden, .comment[class*='ignored']";
+const COMMENT_SELECTOR = ".comment, [id^='comment-']";
+const PROFILE_SELECTOR = "a[href*='/user/'], a[href*='/users/']";
+const SITE_IGNORED_COMMENT_SELECTOR = ".comment--blocked, .comment--ignored, .comment--hidden, .comment-hidden, .comment[class*='ignored']";
 const HOT_DISCUSSION_SELECTOR = [
+    "a[href*='#comment-']",
+    "a[href*='/la-rambla/discussion/']",
     "a.item[href*='/la-rambla/dyskusja-']",
     ".hot-discussions a[href*='/la-rambla/dyskusja-']",
     ".hot-discussions__item[href*='/la-rambla/dyskusja-']",
@@ -29,6 +34,7 @@ const COMMENT_AUTHOR_SELECTOR = [
     ".comment__author .author__name",
     ".comment__author a[href*='/user/']",
     ".comment__meta a[href*='/user/']",
+    "a[href*='/users/'].font-semibold",
     ".author__name",
     ".comment__author"
 ].join(",");
@@ -262,8 +268,10 @@ function saveIgnoredUsersToStorage() {
 }
 
 function usernameFromHref(href) {
-    const match = String(href || "").match(/\/user\/([^/?#]+)/i);
-    return match ? normalizeUsername(decodeURIComponent(match[1])) : "";
+    const match = String(href || "").match(/\/users?\/([^/?#]+)/i);
+    if (!match) return "";
+    try { return normalizeUsername(decodeURIComponent(match[1])); }
+    catch { return ""; }
 }
 
 function usernameFromElement(el) {
@@ -294,16 +302,28 @@ function userIdFromElement(el) {
 }
 
 function commentContent(comment) {
-    return Array.from(comment.children).find(child => child.classList?.contains("comment__content")) ||
-        comment.querySelector(".comment__content");
+    const legacy = ownCommentNode(comment, ".comment__content, [data-la-rambla-cleaner-content]");
+    if (legacy) return legacy;
+    const paragraph = ownCommentNode(comment, "p.font-reading");
+    const content = paragraph?.parentElement?.parentElement || null;
+    if (content) content.dataset.laRamblaCleanerContent = "true";
+    return content;
 }
 
 function commentAuthor(comment) {
-    return comment.querySelector(COMMENT_AUTHOR_SELECTOR);
+    return ownCommentNode(comment, COMMENT_AUTHOR_SELECTOR);
+}
+
+function commentMeta(comment) {
+    const legacy = ownCommentNode(comment, ".comment__meta");
+    if (legacy) return legacy;
+    const author = commentAuthor(comment);
+    const header = author?.parentElement?.parentElement?.parentElement;
+    return header?.querySelector("time") ? header : null;
 }
 
 function commentAuthorScope(comment) {
-    return comment.querySelector(".comment__header, .comment__meta, .comment__author") || commentAuthor(comment);
+    return ownCommentNode(comment, ".comment__header, .comment__meta, .comment__author") || commentAuthor(comment);
 }
 
 function ignoredCommentMarkerText(comment) {
@@ -311,23 +331,27 @@ function ignoredCommentMarkerText(comment) {
     // Read only its own header; never infer ignore state from message/reply text.
     const header = ownCommentNode(comment, ".comment__header");
     if (header) return normalize(header.textContent || "").trim();
-    if (ownCommentNode(comment, ".comment__content")) return "";
+    if (ownCommentNode(comment, ".comment__content") || ownCommentNode(comment, "p.font-reading")) return "";
     // Some site placeholders are bare cards without a header or content wrapper.
     const copy = comment.cloneNode(true);
-    copy.querySelectorAll(".comment, .comment__content").forEach(node => node.remove());
-    return normalize(copy.textContent || "").trim();
+    copy.querySelectorAll(".comment, [id^='comment-'], .comment__content, p.font-reading").forEach(node => node.remove());
+    copy.querySelectorAll("div, p, h2, h3, h4, button, a, br").forEach(node => {
+        node.appendChild(document.createTextNode(" "));
+    });
+    return normalize(copy.textContent || "").replace(/\s+/g, " ").trim();
 }
 
 function isSiteIgnoredComment(comment) {
     if (comment.matches(SITE_IGNORED_COMMENT_SELECTOR)) return true;
-    return /^komentarz uzytkownika\s+.+?[,]?\s+ktorego ignorujesz\b/.test(ignoredCommentMarkerText(comment));
+    return /^(?:komentarz uzytkownika\s+.+?[,]?\s+ktorego ignorujesz\b|(?:post|komentarz) zablokowanego uzytkownika\s+odblokuj\s+@[^\s,]+\s*,?\s+aby zobaczyc tresc\.)/.test(ignoredCommentMarkerText(comment));
 }
 
 function ignoredUsernameFromCommentText(comment) {
     if (!isSiteIgnoredComment(comment)) return "";
     const match = ignoredCommentMarkerText(comment)
         .match(/^komentarz uzytkownika\s+([^,.\n]+?)\s*,?\s+ktorego ignorujesz/);
-    return match ? normalizeUsername(match[1]) : "";
+    const blocked = ignoredCommentMarkerText(comment).match(/^(?:post|komentarz) zablokowanego uzytkownika\s+odblokuj\s+@([^\s,]+)/);
+    return normalizeUsername(match?.[1] || blocked?.[1] || "");
 }
 
 function normalCommentAuthorContainsUsername(comment, username) {
@@ -431,7 +455,7 @@ function updateIgnoredUsersFromDOM() {
     const ignored = { userIds: new Set(), usernames: new Set() };
     const visible = { userIds: new Set(), usernames: new Set() };
 
-    document.querySelectorAll(".comment").forEach(comment => {
+    document.querySelectorAll(COMMENT_SELECTOR).forEach(comment => {
         const ignoredUsername = ignoredUsernameFromCommentText(comment);
         const isIgnored = isSiteIgnoredComment(comment) || Boolean(ignoredUsername);
         if (isIgnored) {
@@ -463,7 +487,7 @@ function updateIgnoredUsersFromDOM() {
         }
     });
 
-    document.querySelectorAll(".comment").forEach(comment => {
+    document.querySelectorAll(COMMENT_SELECTOR).forEach(comment => {
         if (isSiteIgnoredComment(comment)) return;
         changed = removeVisibleCachedAuthor(comment, ignored) || changed;
     });
@@ -473,16 +497,44 @@ function updateIgnoredUsersFromDOM() {
     if (changed) saveIgnoredUsersToStorage();
 }
 
-function removeIgnoredComments() {
-    document
-        .querySelectorAll(SITE_IGNORED_COMMENT_SELECTOR)
-        .forEach(comment => comment.remove());
+// Feed rows own padding and borders outside the React comment component.
+// Collapse only a sole top-level comment row, never a shared reply list.
+function commentRow(comment) {
+    const parent = comment.parentElement;
+    if (!comment.matches(".comment") && parent?.tagName === "DIV" &&
+        !parent.id && parent.children.length === 1 && parent.firstElementChild === comment &&
+        !parent.closest(COMMENT_SELECTOR) && parent.parentElement?.classList.contains("flex-col")) {
+        return parent;
+    }
+    return comment;
+}
 
-    document
-        .querySelectorAll(".comment")
-        .forEach(comment => {
-            if (isSiteIgnoredComment(comment)) comment.remove();
-        });
+const hiddenCommentRows = new WeakMap();
+function setCommentHidden(comment, hidden) {
+    const row = commentRow(comment);
+    comment.style.display = hidden ? "none" : "";
+    if (row === comment) return;
+    if (hidden) {
+        if (!hiddenCommentRows.has(row)) hiddenCommentRows.set(row, row.style.display || "");
+        row.style.display = "none";
+    } else if (hiddenCommentRows.has(row)) {
+        // React may replace the comment while retaining its padded feed row.
+        row.style.display = hiddenCommentRows.get(row);
+        hiddenCommentRows.delete(row);
+    }
+}
+
+function removeIgnoredComments() {
+    document.querySelectorAll(COMMENT_SELECTOR).forEach(comment => {
+        const blocked = isSiteIgnoredComment(comment);
+        if (blocked) {
+            comment.dataset.laRamblaCleanerBlocked = "true";
+            setCommentHidden(comment, true);
+        } else if (comment.dataset.laRamblaCleanerBlocked) {
+            delete comment.dataset.laRamblaCleanerBlocked;
+            setCommentHidden(comment, false);
+        }
+    });
 }
 
 function categorizeText(text) {
@@ -529,13 +581,13 @@ async function getMentionIgnoreEnabled() {
 }
 
 function addCategoryLabel(comment, category) {
-    const meta = comment.querySelector(".comment__meta");
+    const meta = commentMeta(comment);
     if (!meta || meta.querySelector(".la-rambla-cleaner-category-label")) return;
 
     const label = document.createElement("span");
     label.className = "la-rambla-cleaner-category-label";
     label.textContent = category;
-    meta.classList.add("la-rambla-cleaner-meta");
+    if (!meta.classList.contains("la-rambla-cleaner-meta")) meta.classList.add("la-rambla-cleaner-meta");
 
     const links = meta.querySelector(".links");
     if (links?.parentNode) {
@@ -546,14 +598,14 @@ function addCategoryLabel(comment, category) {
 }
 
 function isIgnoredMention(el) {
-    const link = el.matches("a[href*='/user/']") ? el : el.querySelector("a[href*='/user/']");
+    const link = el.matches(PROFILE_SELECTOR) ? el : el.querySelector(PROFILE_SELECTOR);
     const username = usernameFromHref(link?.getAttribute("href")) || usernameFromElement(el);
     const id = userIdFromElement(el);
     return ignoredUsernamesCache.has(username) || (id && ignoredUserIdsCache.has(id));
 }
 
 function hasIgnoredMention(content) {
-    return Array.from(content.querySelectorAll(".mentioned-user, .mentioned-user a[href*='/user/']"))
+    return Array.from(content.querySelectorAll(".mentioned-user, a[href*='/user/'], a[href*='/users/']"))
         .some(isIgnoredMention);
 }
 
@@ -572,10 +624,16 @@ function hideHotDiscussionsFromIgnoredUsers() {
             : item.closest("a.item, .hot-discussions__item, .hot-discussion") || item;
         const author =
             card.querySelector(".item__author .meta, .author__name, a[href*='/user/'], [href*='/user/']") ||
-            card.querySelector(".item__author");
+            card.querySelector(".item__author") ||
+            card.querySelector("img[alt]")?.parentElement?.querySelector("span");
 
-        if (isIgnoredAuthorElement(author)) {
-            card.remove();
+        const quotedAuthor = (card.querySelector("blockquote p")?.textContent || "").trim().match(/^@([\p{L}\p{N}_.-]+)\s*:/u);
+        if (isIgnoredAuthorElement(author) || (quotedAuthor && ignoredUsernamesCache.has(normalizeUsername(quotedAuthor[1])))) {
+            card.dataset.laRamblaCleanerHotHidden = "true";
+            card.style.display = "none";
+        } else if (card.dataset.laRamblaCleanerHotHidden) {
+            delete card.dataset.laRamblaCleanerHotHidden;
+            card.style.display = "";
         }
     });
 }
@@ -583,7 +641,7 @@ function hideHotDiscussionsFromIgnoredUsers() {
 // Only inspect nodes owned by this comment, never an author from a nested reply.
 function ownCommentNode(comment, selector) {
     return Array.from(comment.querySelectorAll(selector))
-        .find(node => node.closest(".comment") === comment);
+        .find(node => node.closest(COMMENT_SELECTOR) === comment);
 }
 
 const borneoOriginalContents = new WeakMap();
@@ -599,7 +657,7 @@ function hasXPost(comment) {
     // Firefox can replace the widget markup with its tracking-protection placeholder.
     // The post's permalink remains available, including before the widget loads.
     return Array.from(comment.querySelectorAll("a[href]")).some(link => {
-        if (link.closest(".comment") !== comment) return false;
+        if (link.closest(COMMENT_SELECTOR) !== comment) return false;
         try {
             const url = new URL(link.getAttribute("href"), "https://www.fcbarca.com");
             return /^(www\.|mobile\.)?(twitter\.com|x\.com)$/i.test(url.hostname) &&
@@ -614,11 +672,12 @@ function renderBorneoCorrection(content, translation) {
     const originalLinks = new Map();
     content.querySelectorAll("a[href]").forEach(link => {
         const href = link.getAttribute("href");
-        if (!/^(https?:\/\/|\/user\/)/i.test(href || "")) return;
+        if (!/^(https?:\/\/|\/users?\/)/i.test(href || "")) return;
         originalLinks.set(link.textContent.trim().toLowerCase(), link);
         originalLinks.set(href, link);
     });
     const paragraph = document.createElement("p");
+    paragraph.className = content.querySelector("p")?.className || "";
     paragraph.style.whiteSpace = "pre-wrap";
     // Build DOM nodes from plain text. Never interpret model output as HTML.
     const tokens = /(?:https?:\/\/|www\.)[^\s<>]+|@[\p{L}\p{N}_.-]+/gu;
@@ -643,7 +702,7 @@ function renderBorneoCorrection(content, translation) {
             node = document.createElement("a");
             node.textContent = token;
             if (token.startsWith("@")) {
-                node.href = `/user/${encodeURIComponent(token.slice(1))}`;
+                node.href = `${content.closest("[id^='comment-']")?.matches(".comment") ? "/user/" : "/users/"}${encodeURIComponent(token.slice(1))}`;
                 node.className = "mentioned-user";
             } else {
                 node.href = token.startsWith("www.") ? `https://${token}` : token;
@@ -664,7 +723,7 @@ function renderBorneoCorrection(content, translation) {
 function updateBorneoTranslator(comment, enabled) {
     const existing = ownCommentNode(comment, ".borneo-translator");
     const author = ownCommentNode(comment, COMMENT_AUTHOR_SELECTOR);
-    const content = ownCommentNode(comment, ".comment__content");
+    const content = commentContent(comment);
     if (!enabled || !/^comment-\d+$/.test(comment.id) ||
         usernameFromElement(author) !== "borneo" || !content) {
         existing?.remove();
@@ -690,9 +749,9 @@ function updateBorneoTranslator(comment, enabled) {
     output.style.fontSize = "12px";
     panel.append(button, output);
     // Place the controls beside the category in this comment's header.
-    const meta = ownCommentNode(comment, ".comment__meta");
+    const meta = commentMeta(comment);
     if (!meta) return;
-    meta.classList.add("la-rambla-cleaner-meta");
+    if (!meta.classList.contains("la-rambla-cleaner-meta")) meta.classList.add("la-rambla-cleaner-meta");
     const category = meta.querySelector(".la-rambla-cleaner-category-label");
     const links = meta.querySelector(".links");
     if (category) category.after(panel);
@@ -724,10 +783,72 @@ function updateBorneoTranslator(comment, enabled) {
     });
 }
 
+// Decorate existing React nodes; never move, clone or replace interactive site UI.
+// A single root switch makes disabling Legacy Mode restore the site's own CSS.
+function applyLegacyMode(enabled) {
+    const root = document.documentElement;
+    if (!enabled) {
+        root.removeAttribute("data-lrc-legacy");
+        return;
+    }
+    root.setAttribute("data-lrc-legacy", "true");
+    const mark = (node, role) => {
+        if (node) node.setAttribute("data-lrc-" + role, "");
+    };
+    const main = document.querySelector("main");
+    if (!main) return;
+    const rambla = Boolean(main.querySelector('h1 a[href="/la-rambla"]'));
+    root.toggleAttribute("data-lrc-rambla", rambla);
+    if (rambla) {
+        const heading = main.querySelector("h1");
+        const container = heading?.closest(".container");
+        mark(container, "container");
+        mark(container?.parentElement, "section");
+        mark(heading?.parentElement?.parentElement?.parentElement, "hero");
+        const feed = main.querySelector(".feed-items");
+        const grid = feed?.closest(".grid") || container?.querySelector(".grid");
+        const panel = feed?.parentElement?.parentElement;
+        if (panel && panel !== grid && panel.contains(feed)) mark(panel, "feed-panel");
+        if (grid && grid.querySelector(COMMENT_SELECTOR)) {
+            mark(grid, "columns");
+            mark(grid.firstElementChild, "sidebar");
+        }
+        const editor = main.querySelector("textarea:not([disabled])");
+        const editorBox = editor?.closest('[class*="focus-within:"]');
+        // The text overlay and textarea must retain matching geometry and colors.
+        mark(editorBox, "editor");
+        mark(editorBox?.parentElement, "composer");
+    }
+    main.querySelectorAll("[id^='comment-']").forEach(comment => {
+        const parentComment = comment.parentElement?.closest(COMMENT_SELECTOR);
+        const reply = Boolean(parentComment);
+        comment.setAttribute("data-lrc-card", reply ? "reply" : "top");
+        // Reset only the site's thread wrappers, never content, embeds or editors.
+        for (let shell = comment.parentElement; parentComment && shell !== parentComment; shell = shell.parentElement) {
+            mark(shell, "thread-shell");
+            if (shell.parentElement === parentComment) mark(shell, "thread");
+        }
+        const meta = commentMeta(comment);
+        if (meta) {
+            mark(meta, "meta");
+            mark(meta.querySelector(".ml-auto"), "controls");
+        }
+        const author = commentAuthor(comment);
+        const light = Boolean(author?.classList.contains("text-brand-navy"));
+        comment.setAttribute("data-lrc-theme", light ? "light" : "dark");
+        const content = commentContent(comment);
+        mark(content, "content");
+        // Padding lives on the feed wrapper, outside the comment component.
+        const row = commentRow(comment);
+        if (row !== comment) mark(row, "row");
+    });
+}
+
 async function processComments() {
     try {
         if (!isExtensionAlive()) return;
 
+        applyLegacyMode(await storageGet(STORAGE_KEYS.legacyModeEnabled, false));
         updateUsernameMap();
         updateIgnoredUsersFromDOM();
         removeIgnoredComments();
@@ -740,11 +861,14 @@ async function processComments() {
             storageGet(STORAGE_KEYS.hideXPostsEnabled, false)
         ]);
 
-        const comments = document.querySelectorAll(".comment");
+        const comments = document.querySelectorAll(COMMENT_SELECTOR);
 
         comments.forEach(comment => {
+            if (isSiteIgnoredComment(comment)) return;
+            const meta = commentMeta(comment);
+            if (meta && !meta.classList.contains("la-rambla-cleaner-meta")) meta.classList.add("la-rambla-cleaner-meta");
             if (hideXPosts && hasXPost(comment)) {
-                comment.style.display = "none";
+                setCommentHidden(comment, true);
                 return;
             }
             updateBorneoTranslator(comment, borneoEnabled);
@@ -752,20 +876,20 @@ async function processComments() {
             if (!content) return;
 
             if (mentionEnabled && hasIgnoredMention(content)) {
-                comment.style.display = "none";
+                setCommentHidden(comment, true);
                 return;
             }
 
             if (!enabled) {
-                comment.style.display = "";
-                comment.querySelector(".la-rambla-cleaner-category-label")?.remove();
+                setCommentHidden(comment, false);
+                ownCommentNode(comment, ".la-rambla-cleaner-category-label")?.remove();
                 return;
             }
 
-            const category = categorizeText(content.innerText || "");
-            comment.style.display = ignoredCategories.includes(category) ? "none" : "";
+            const category = categorizeText(content.innerText || content.textContent || "");
+            setCommentHidden(comment, ignoredCategories.includes(category));
 
-            const label = comment.querySelector(".la-rambla-cleaner-category-label");
+            const label = ownCommentNode(comment, ".la-rambla-cleaner-category-label");
             if (label) {
                 if (label.textContent !== category) label.textContent = category;
             } else {
@@ -805,7 +929,9 @@ if (document.readyState === "loading") {
 }
 
 ext.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && (changes.borneoTranslatorEnabled || changes.hideXPostsEnabled)) processComments();
+    if (area === "local" && [STORAGE_KEYS.borneoTranslatorEnabled, STORAGE_KEYS.hideXPostsEnabled,
+        STORAGE_KEYS.categories, STORAGE_KEYS.categorizationEnabled, STORAGE_KEYS.mentionIgnoreEnabled, STORAGE_KEYS.legacyModeEnabled]
+        .some(key => key in changes)) processComments();
 });
 
 ext.runtime.onMessage.addListener(msg => {
@@ -813,18 +939,20 @@ ext.runtime.onMessage.addListener(msg => {
 });
 
 let observerTimeout = null;
-const observer = new MutationObserver(() => {
+const observer = new MutationObserver(mutations => {
     if (!isExtensionAlive()) return;
+    if (!mutations.some(mutation => mutation.type === "childList" ||
+        mutation.target.closest?.(COMMENT_SELECTOR) || mutation.target.querySelector?.(COMMENT_SELECTOR))) return;
 
     clearTimeout(observerTimeout);
     observerTimeout = setTimeout(() => {
-        updateIgnoredUsersFromDOM();
-        removeIgnoredComments();
         processComments();
     }, 100);
 });
 
 observer.observe(document.body, {
     childList: true,
-    subtree: true
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"]
 });

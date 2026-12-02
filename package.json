@@ -1,6 +1,6 @@
 {
   "name": "la-rambla-cleaner-chrome",
-  "version": "2.4.8",
+  "version": "2.4.10",
   "description": "Chrome extension for hiding ignored users and filtering fcbarca.com comment categories.",
   "private": true,
   "scripts": {
@@ -15,5 +15,8 @@
     "ignored-users"
   ],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "linkedom": "0.18.12"
+  }
 }

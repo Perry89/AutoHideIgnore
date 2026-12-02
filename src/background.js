@@ -44,7 +44,7 @@ async function translate(message) {
 
 api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === "getCategoryDictionary") {
-        if (!sender.tab || !/^https?:\/\/www\.fcbarca\.com\//.test(sender.url || "")) {
+        if (!sender.tab || !/^https?:\/\/(?:www\.)?fcbarca\.com\//.test(sender.url || "")) {
             sendResponse({ error: "Invalid sender" });
             return;
         }
@@ -52,7 +52,7 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return true;
     }
     if (message.type !== "translateBorneo") return;
-    if (!sender.tab || !/^https?:\/\/www\.fcbarca\.com\//.test(sender.url || "") ||
+    if (!sender.tab || !/^https?:\/\/(?:www\.)?fcbarca\.com\//.test(sender.url || "") ||
         !/^comment-\d+$/.test(message.commentId || "") ||
         typeof message.text !== "string" || !message.text.trim() || message.text.length > 20000) {
         sendResponse({ error: "Nieprawidłowy komentarz." });

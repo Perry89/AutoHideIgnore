@@ -54,3 +54,20 @@ Aktualny polski opis do obu sklepów: [docs/opis-sklepy-pl.txt](docs/opis-sklepy
 ## Firebase category dictionaries (Chrome 2.4.8 / Firefox 2.4.9)
 
 Keywords now come from `categoryDictionaries/current` in the existing Borneo Firebase project. All nine categories share one versioned document; GTA remains in Games. The extension caches it locally and checks at most once per 24 hours across tabs, including failed attempts. Last downloaded data and bundled keywords provide offline fallback. See [administration and cost details](docs/firebase-keywords.md).
+
+## Zgodność z przebudową FCBarca.com (Chrome 2.4.10 / Firefox 2.4.11)
+
+Dodatek obsługuje nową strukturę komentarzy, profile `/users/` i odpowiedzi na trzech poziomach. Ukrywa całe komunikaty „Post zablokowanego użytkownika / Odblokuj @nick, aby zobaczyć treść”, zachowując możliwość przywrócenia wpisu po odblokowaniu. Cytowanie takiego komunikatu w zwykłym poście nie powoduje jego ukrycia.
+
+Dostosowano kategorie, filtrowanie tematów i wzmianek, wykrywanie wpisów z X, gorące dyskusje oraz przyciski i linki tłumacza Borneo. Obsługiwane są oba adresy serwisu: z `www` i bez. Dotychczasowe ustawienia pozostają zapisane. Starsza struktura strony nadal jest rozpoznawana.
+
+Weryfikacja: `npm install`, `npm test` i `npm run check`. Testy DOM obejmują nowy układ, doładowywanie komentarzy, zagnieżdżone odpowiedzi, cytaty komunikatów blokowania, odblokowanie oraz przywracanie oryginału Borneo. Budowanie lokalnych paczek: `python3 scripts/build.py`.
+
+
+## Legacy Mode
+
+Przełącznik **Legacy Mode** w sekcji **Wygląd** okienka dodatku przybliża wygląd serwisu sprzed przebudowy: bordowy pasek menu, klasyczna typografia Barlow, tło stadionu na La Rambli, panel boczny i oddzielone karty komentarzy. Etykiety kategorii i przyciski tłumacza znajdują się przy autorze. Pasek meczów jest ukryty, a nagłówek La Rambli zajmuje mniej miejsca.
+
+Tryb korzysta z istniejących przycisków i odnośników nowego serwisu. Obsługuje dzienny i nocny motyw strony, odpowiedzi na trzech poziomach i widok mobilny. Filtry kategorii, blokowania, wzmianek i X oraz tłumacz Borneo działają również w klasycznym układzie. Ustawienie jest domyślnie wyłączone, zapamiętywane lokalnie i działa bez odświeżenia. Wyłączenie przywraca wygląd nowej strony. To odtworzenie warstwy wizualnej, a nie powrót do dawnego silnika czy usuniętych funkcji FCBarca.com.
+
+Zmiany robocze są sprawdzane na rozpakowanym dodatku w Firefoksie. Archiwa zostaną przygotowane po zakończeniu wszystkich uzgodnionych zmian.

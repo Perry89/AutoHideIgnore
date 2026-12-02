@@ -1,0 +1,47 @@
+Testy ręczne — Firefox 161, FCBarca.com, 2 grudnia 2026
+Lokalny dodatek tymczasowy, aktywny AdBlocker Ultimate. Bez tworzenia nowych archiwów.
+
+Ukrywanie kategorii i pustych miejsc
+Włączono filtr Football w okienku dodatku na La Rambli. Wpisy 17558908 i 17558886 zniknęły. Kontenery z py-8 i obramowaniem miały display:none oraz wysokość 0. Zrzut widoku potwierdził brak pustego wiersza pomiędzy Sulimo a kolejnym elementem feedu. Wyłączenie filtra przywróciło wpisy. Wyłączono i włączono wyświetlanie etykiet; tłumacz pozostał dostępny.
+
+Blokowanie i odblokowanie
+Leooo: zablokowano przez menu wpisu 17558913. Główny wpis i komunikat strony zniknęły; kontener miał wysokość 0. Odblokowano na profilu; potwierdzono ponowną widoczność wpisu.
+Borneo: test blokady odpowiedzi 17557679 wykazał odmienny komunikat „Komentarz zablokowanego użytkownika”. Po poprawce został ukryty. Borneo odblokowano; jego odpowiedź i przycisk tłumacza ponownie były widoczne.
+BorzyKrzys: zablokowano na czas testu gorących dyskusji, po czym odblokowano. Profil ponownie pokazał przycisk „Zablokuj”, a dyskusja 17556249 wróciła.
+
+Wzmianki
+Dyskusja 17557169: podczas blokady Borneo, przy wyłączonej opcji ukrywania wzmianek, wpisy partymakera z @Borneo pozostawały widoczne. Włączenie opcji ukryło je bez przeładowania strony i bez ukrywania niezwiązanych odpowiedzi VegetaPolska/Mario96w. Odblokowanie Borneo przywróciło całą dyskusję. Opcja wróciła do początkowej wartości włączonej.
+
+Gorące dyskusje
+Po blokadzie BorzyKrzys karta 17556249 zniknęła z bocznej listy. Karty codemat i Redakcja zostały widoczne. Po odblokowaniu sprawdzono przywrócenie trzech kart. Wykrywanie autora korzysta z nicku w akapicie cytatu, pomijając ozdobny znak cudzysłowu.
+
+Posty z X
+Włączono opcję ukrywania komentarzy z X na głównej La Rambli. Wpis fcbarcafan19 z osadzonym postem Rainmaker1973 zniknął razem z otaczającym wierszem. Opcję wyłączono, przywracając początkowe ustawienie. Późniejszy widok dyskusji 17556249 pokazał ponownie osadzony post X.
+
+Borneo Tłumacz
+Odpowiedź 17557679 na trzecim poziomie: kliknięcie „Przetłumacz” wywołało prawdziwą usługę i zastąpiło tekst poprawioną wersją; widoczny stan „Przetłumaczono”. @partymaker pozostał klikalny. Wyłączenie tłumacza przywróciło oryginalną literówkę „oersonalne” i usunęło przycisk. Ponowne włączenie przywróciło przycisk.
+
+Tryb jasny i ciemny
+Sprawdzono etykiety i przycisk tłumacza w obu trybach La Rambli oraz etykietę w jasnej dyskusji artykułu 140734/17558870. Wykryto nadpisywanie klas nagłówka przy zmianie motywu; style kolorów uniezależniono od tej klasy, a obserwator uzupełnia klasę po zmianach strony. Jasny motyw: bordowe kontrolki na delikatnym jasnym tle. Ciemny motyw: jasne kontrolki na ciemnym tle. Pierwotny nocny tryb La Rambli przywrócono.
+
+Doładowywanie odpowiedzi
+W dyskusji 17557169 zwinięto i ponownie pokazano sześć odpowiedzi. Etykiety i przycisk Borneo pojawiły się ponownie, bez duplikatów.
+
+Stan końcowy
+Testowi użytkownicy odblokowani. Pokaż kategorie: włączone. Ukrywanie wzmianek: włączone. Borneo: włączone. Filtr X: wyłączony. Lista ukrywanych kategorii: pusta. Nowych archiwów ZIP/XPI nie tworzono.
+
+Legacy Mode — osobna weryfikacja
+Dodano przełącznik Wygląd > Legacy Mode, domyślnie wyłączony. Włączono w Firefoksie; ustawienie przetrwało przeładowanie strony i rozszerzenia. Ręcznie sprawdzono bordowy pasek menu, osobne karty, tło stadionu, panel boczny i typografię na podstawie zachowanych zrzutów starej La Rambli. Sprawdzono jasny i ciemny motyw, ułożenie kategorii i przycisku Przetłumacz przy autorze. Wyłączenie przełącznika przywróciło nowy nagłówek, pasek meczów i wspólny panel komentarzy. Ponowne włączenie przywróciło klasyczny widok.
+
+Filtr Football w Legacy Mode usunął całe karty bez luk; po wyłączeniu karty wróciły. Filtr X ukrył dyskusję 17556249 z osadzonym postem i przywrócił ją po wyłączeniu. Tłumacz w odpowiedzi 17557679 na trzecim poziomie poprawił tekst i zachował link @partymaker. Sprawdzono zmianę motywu podczas korekty i końcowy stan Przetłumaczono.
+
+BorzyKrzys został ponownie zablokowany na czas testu klasycznych kart. Wpis, odpowiedź ze wzmianką i boczna karta zniknęły. Następnie odblokowano użytkownika i potwierdzono przycisk Zablokuj na profilu. Żadna blokada testowa nie pozostała włączona.
+
+W narzędziu Responsive Design Mode Firefoksa sprawdzono szerokość 320 px: nagłówek, dolną nawigację, tekst i kontrolki zagnieżdżonych odpowiedzi. Przywrócono widok desktopowy. Stan końcowy: Legacy Mode włączony do przeglądu przez użytkownika, motyw nocny; inne ustawienia przywrócone (kategorie i Borneo włączone, wzmianki włączone, X wyłączony, brak ukrywanych kategorii). Nie tworzono nowych archiwów.
+
+Poprawka zagnieżdżonych komentarzy w Legacy Mode:
+- Firefox: dyskusja 17557169, odpowiedzi drugiego i trzeciego poziomu.
+- Ręcznie sprawdzono jasny i nocny motyw oraz widok 320 × 480.
+- Usunięto nakładające się tła, padding i łączniki nowego layoutu; wcięcia pozostają niewielkie, na telefonie 12 px na poziom.
+- Przywrócono motyw nocny i widok desktopowy. Dodatkowe blokady użytkowników nie były potrzebne.
+- npm test: 32/32; npm run check: OK. Nie tworzono ZIP/XPI.
