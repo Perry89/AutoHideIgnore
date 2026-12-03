@@ -66,7 +66,7 @@ Weryfikacja: `npm install`, `npm test` i `npm run check`. Testy DOM obejmują no
 
 ## Legacy Mode
 
-Przełącznik **Legacy Mode** w sekcji **Wygląd** okienka dodatku przybliża wygląd serwisu sprzed przebudowy: bordowy pasek menu, klasyczna typografia Barlow, tło stadionu na La Rambli, panel boczny i oddzielone karty komentarzy. Etykiety kategorii i przyciski tłumacza znajdują się przy autorze. Pasek meczów jest ukryty, a nagłówek La Rambli zajmuje mniej miejsca.
+Przełącznik **Legacy Mode** w sekcji **Wygląd** okienka dodatku przybliża wygląd serwisu sprzed przebudowy: bordowy pasek menu, oryginalna typografia Ubuntu i Rajdhani, oryginalny stadion w tle oraz panel boczny 345 px i lista kart 785 px (na szerokim ekranie). Wygląd dopasowano do https://main.fcbarca.com/la-rambla. Fonty są dołączone lokalnie wraz z licencjami; daty są wyświetlane w pełnym polskim formacie. Etykiety kategorii i przyciski tłumacza znajdują się przy autorze. Pasek meczów jest ukryty, a nagłówek La Rambli zajmuje mniej miejsca.
 
 Tryb korzysta z istniejących przycisków i odnośników nowego serwisu. Obsługuje dzienny i nocny motyw strony, odpowiedzi na trzech poziomach i widok mobilny. Filtry kategorii, blokowania, wzmianek i X oraz tłumacz Borneo działają również w klasycznym układzie. Ustawienie jest domyślnie wyłączone, zapamiętywane lokalnie i działa bez odświeżenia. Wyłączenie przywraca wygląd nowej strony. To odtworzenie warstwy wizualnej, a nie powrót do dawnego silnika czy usuniętych funkcji FCBarca.com.
 

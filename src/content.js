@@ -832,6 +832,13 @@ function applyLegacyMode(enabled) {
         if (meta) {
             mark(meta, "meta");
             mark(meta.querySelector(".ml-auto"), "controls");
+            const time = meta.querySelector("time[datetime]");
+            const date = time && new Date(time.getAttribute("datetime"));
+            if (date && !Number.isNaN(date.getTime())) {
+                time.setAttribute("data-lrc-date", date.toLocaleString("pl-PL", {
+                    day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
+                }));
+            }
         }
         const author = commentAuthor(comment);
         const light = Boolean(author?.classList.contains("text-brand-navy"));

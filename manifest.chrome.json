@@ -47,5 +47,17 @@
     "32": "icons/barcelona-32.png",
     "48": "icons/barcelona-48.png",
     "128": "icons/barcelona-128.png"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/fonts/*.ttf",
+        "src/images/legacy-stadium.png"
+      ],
+      "matches": [
+        "*://www.fcbarca.com/*",
+        "*://fcbarca.com/*"
+      ]
+    }
+  ]
 }
