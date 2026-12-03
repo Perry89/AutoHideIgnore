@@ -24,6 +24,16 @@ Official testing workflow: https://help.opera.com/en/extensions/testing/
 - Additional Chromium worker integration test loads both imported scripts without a `browser` global and checks asynchronous dictionary/translation responses.
 - Opera ZIP integrity and required manifest/resources checked.
 
-Live FCBarca content/visual tests are pending: the fresh Opera profile encounters a Cloudflare human-verification checkbox before loading La Rambla. Approval to complete that CAPTCHA was requested. Popup/worker checks are not a substitute for that remaining live-page check. Existing DOM regression tests cover filters, blocked notices, nested replies, X embeds, Borneo and Legacy Mode, but these have not yet all been manually verified on the live site in Opera.
+Live FCBarca checks completed after the Cloudflare gate cleared:
+- Category labels appeared on the live feed. Toggling categories off/on works.
+- X and Football filters removed matching whole posts; disabling them restored X embeds, Ilka's post and football posts.
+- Legacy Mode toggles immediately and restores the new site UI when disabled.
+- Found and fixed a Chromium-specific asset issue: manifest-injected CSS resolved relative font/background paths against fcbarca.com. Font faces and stadium URLs now use runtime.getURL().
+- DevTools confirmed both local LRC fonts loaded; the computed stadium URL points to chrome-extension://…/src/images/legacy-stadium.png. The stadium and cards were also visually checked in day/night modes.
+- Discussion 17557169: nested replies display with small indents; Borneo correction returned Przetłumaczono through the real service.
+- Temporarily blocked Borneo via his profile: his nested reply and translator disappeared while unrelated replies and mentions remained (mention filtering was off). Unblocked him afterwards; profile showed Zablokuj and the reply/translator returned.
+- Final settings restored: Legacy off, categories/Borneo on, X/mentions off, no category filters. No test block remains.
+- Existing regression tests cover mention filtering and hot discussion cards; these two cases were not separately exercised manually in Opera.
+
 
 This branch is not an Opera Add-ons store submission and makes no claim about Opera mobile support.

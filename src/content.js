@@ -792,6 +792,20 @@ function applyLegacyMode(enabled) {
         return;
     }
     root.setAttribute("data-lrc-legacy", "true");
+    // Chromium resolves URLs in manifest-injected CSS against the page URL.
+    // Resolve bundled assets through the runtime instead of the FCBarca host.
+    if (!document.getElementById("lrc-legacy-assets") && ext.runtime?.getURL) {
+        const assets = document.createElement("style");
+        assets.id = "lrc-legacy-assets";
+        const assetURL = path => JSON.stringify(ext.runtime.getURL("src/" + path));
+        assets.textContent = `
+            @font-face { font-family: "LRC Ubuntu"; src: url(${assetURL("fonts/ubuntu-regular.ttf")}) format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+            @font-face { font-family: "LRC Rajdhani"; src: url(${assetURL("fonts/rajdhani-semibold.ttf")}) format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+            html[data-lrc-legacy] { --lrc-stadium: url(${assetURL("images/legacy-stadium.png")}); }
+        `;
+        (document.head || root).appendChild(assets);
+    }
+
     const mark = (node, role) => {
         if (node) node.setAttribute("data-lrc-" + role, "");
     };

@@ -328,7 +328,7 @@ html[data-lrc-legacy] [data-lrc-card="top"] > div[class*="border-dashed"] {
 
 /* Bundle the original stadium so the retired asset host is not required. */
 html[data-lrc-legacy][data-lrc-rambla] main {
-    background: #082c50 url("images/legacy-stadium.png") center top / cover no-repeat fixed !important;
+    background: #082c50 var(--lrc-stadium, none) center top / cover no-repeat fixed !important;
 }
 html[data-lrc-legacy] [data-lrc-meta] > .la-rambla-cleaner-category-label { order: 1; }
 html[data-lrc-legacy] [data-lrc-meta] > .borneo-translator { order: 2; }
@@ -339,20 +339,6 @@ html[data-lrc-legacy] [data-lrc-controls] { order: 3; margin-left: auto; }
 
 /* Original typography: Ubuntu for reading, Rajdhani for navigation and authors.
    Bundled fonts avoid third-party font requests and work offline. */
-@font-face {
-    font-family: "LRC Ubuntu";
-    src: url("fonts/ubuntu-regular.ttf") format("truetype");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: "LRC Rajdhani";
-    src: url("fonts/rajdhani-semibold.ttf") format("truetype");
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
 html[data-lrc-legacy] [data-site-header] nav > a,
 html[data-lrc-legacy] [data-lrc-card] a.font-semibold[href*="/users/"] {
     font-family: "LRC Rajdhani", Rajdhani, sans-serif;

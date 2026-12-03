@@ -15,7 +15,7 @@ function setup(html, settings = {}) {
     const { document } = parseHTML(`<html><body>${html}</body></html>`);
     const values = { borneoTranslatorEnabled: true, ...settings };
     const context = vm.createContext({ document, URL, console, chrome: {
-        runtime: { id: 'test', sendMessage: async () => ({ translation: 'Poprawiony tekst @Test' }) },
+        runtime: { id: 'test', getURL: path => 'chrome-extension://test/' + path, sendMessage: async () => ({ translation: 'Poprawiony tekst @Test' }) },
         storage: { local: { get: async key => ({ [key]: values[key] }), set: async data => Object.assign(values, data) } }
     }});
     const source = fs.readFileSync('src/content.js', 'utf8');
@@ -131,6 +131,10 @@ test('Legacy Mode preserves site nodes, survives new comments, and switches off 
     await fixture.process();
     assert.equal(fixture.document.documentElement.getAttribute('data-lrc-legacy'), 'true');
     assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-rambla'), true);
+    const assets = fixture.document.getElementById('lrc-legacy-assets');
+    assert.match(assets.textContent, /chrome-extension:\/\/test\/src\/images\/legacy-stadium\.png/);
+    assert.match(assets.textContent, /chrome-extension:\/\/test\/src\/fonts\/ubuntu-regular\.ttf/);
+
     assert.equal(fixture.document.getElementById('comment-1'), comment);
     assert.equal(fixture.document.querySelector('textarea'), editor);
     assert.equal(editor.textContent, 'Draft');
@@ -140,6 +144,7 @@ test('Legacy Mode preserves site nodes, survives new comments, and switches off 
     fixture.document.querySelector('.feed-items > div').insertAdjacentHTML('beforeend', `<div class="py-8">${post(3, 'New', 'Nowy wpis')}</div>`);
     await fixture.process();
     assert.equal(fixture.document.getElementById('comment-3').getAttribute('data-lrc-card'), 'top');
+    assert.equal(fixture.document.querySelectorAll('#lrc-legacy-assets').length, 1);
     const author = fixture.document.getElementById('comment-3').querySelector('a.font-semibold');
     author.classList.add('text-brand-navy');
     await fixture.process();
