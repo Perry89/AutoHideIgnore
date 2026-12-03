@@ -1,4 +1,5 @@
 """Create local browser builds; configured artifacts must never be committed."""
+import argparse
 import json
 from pathlib import Path
 import shutil
@@ -7,12 +8,17 @@ from zipfile import ZipFile, ZIP_DEFLATED
 root = Path(__file__).resolve().parent.parent
 config_path = root / "translation-config.local.json"
 config = json.loads(config_path.read_text()) if config_path.exists() else {"apiKey": "", "endpoint": ""}
-for browser, suffix in [("chrome", "zip"), ("firefox", "xpi")]:
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--browser", choices=["chrome", "firefox", "opera", "all"], default="all")
+args = parser.parse_args()
+for browser, suffix in [("chrome", "zip"), ("firefox", "xpi"), ("opera", "zip")]:
+    if args.browser not in ("all", browser):
+        continue
     destination = root / "dist" / browser
     destination.mkdir(parents=True, exist_ok=True)
     for folder in ["src", "popup", "icons"]:
         shutil.copytree(root / folder, destination / folder, dirs_exist_ok=True)
-    manifest_path = root / ("manifest.firefox.json" if browser == "firefox" else "manifest.chrome.json")
+    manifest_path = root / f"manifest.{browser}.json"
     if not manifest_path.exists():
         manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text())

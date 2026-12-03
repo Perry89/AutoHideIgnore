@@ -1,6 +1,6 @@
 # La Rambla Cleaner
 
-Dodatek do Chrome i Firefoksa, który ułatwia czytanie komentarzy na FCBarca.com i w sekcji La Rambla.
+Dodatek do Chrome, Firefoksa i Opery, który ułatwia czytanie komentarzy na FCBarca.com i w sekcji La Rambla.
 
 ## Ukrywanie ignorowanych użytkowników
 
@@ -71,3 +71,9 @@ Przełącznik **Legacy Mode** w sekcji **Wygląd** okienka dodatku przybliża wy
 Tryb korzysta z istniejących przycisków i odnośników nowego serwisu. Obsługuje dzienny i nocny motyw strony, odpowiedzi na trzech poziomach i widok mobilny. Filtry kategorii, blokowania, wzmianek i X oraz tłumacz Borneo działają również w klasycznym układzie. Ustawienie jest domyślnie wyłączone, zapamiętywane lokalnie i działa bez odświeżenia. Wyłączenie przywraca wygląd nowej strony. To odtworzenie warstwy wizualnej, a nie powrót do dawnego silnika czy usuniętych funkcji FCBarca.com.
 
 Zmiany robocze są sprawdzane na rozpakowanym dodatku w Firefoksie. Archiwa zostaną przygotowane po zakończeniu wszystkich uzgodnionych zmian.
+
+## Opera (desktop)
+
+Gałąź `codex/opera-store` bazuje na `chrome-store` i zachowuje Manifest V3 oraz service worker. Osobny manifest to `manifest.opera.json`. Build: `python3 scripts/build.py --browser opera`. Powstają folder `dist/opera` do testów i archiwum ZIP.
+
+Testowanie: otwórz `opera://extensions`, włącz tryb programisty, wybierz „Load unpacked” i wskaż `dist/opera`. Następnie otwórz https://www.fcbarca.com/la-rambla, przypnij ikonę dodatku i sprawdź przełączniki. Nie ma dodatkowych uprawnień względem wersji Chrome. Wersja dotyczy Opery na komputerze.
