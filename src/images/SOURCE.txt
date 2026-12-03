@@ -1,0 +1,3 @@
+Original FCBarca stadium background, downloaded 2026-12-03.
+Source: https://main.fcbarca.com/static/images/static/main-bg.png
+Bundled for Legacy Mode; no runtime request to the retired site.

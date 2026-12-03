@@ -1,0 +1,23 @@
+Legacy Mode — porównanie z main.fcbarca.com/la-rambla, 3 grudnia 2026
+
+Punktem odniesienia była działająca stara strona otwarta w Firefoksie.
+Odtworzono typografię Ubuntu/Rajdhani, kolory #082c50 i #a21c3d,
+proporcje kolumn 345/785 px, białe karty, awatary 45 px oraz pełne daty.
+Fonty dołączono lokalnie z licencjami. Zachowano odnośniki nowego serwisu.
+
+Ręczna weryfikacja w Firefoksie na rozpakowanej wersji dodatku:
+- główna La Rambla: widoczne górne menu, panel boczny i kilka kart;
+- przełączenie Dzień/Noc: jasne i ciemne karty, czytelne kategorie i akcje;
+- dyskusja 17557169: odpowiedzi Borneo, partymakera, VegetaPolska i Mario96w,
+  również na trzecim poziomie, bez bordowego pasa między odpowiedziami;
+- Responsive Design Mode 320 x 480: zawijanie autora, daty i kontrolek,
+  czytelna treść i niewielkie wcięcia zagnieżdżonych odpowiedzi.
+
+Przywrócono widok desktopowy, powiększenie 100%, główną La Ramblę i motyw nocny.
+Legacy Mode pozostaje włączony do oceny. Nie zmieniano blokad użytkowników.
+Automatycznie: npm test 32/32, npm run check OK.
+Nie przygotowywano ani nie publikowano nowych archiwów tej poprawki.
+
+Poprawka tła: przywrócono oryginalną grafikę stadionu z main.fcbarca.com,
+dołączoną lokalnie jako src/images/legacy-stadium.png. Widoczność stadionu
+potwierdzono w Firefoksie w obu motywach. GIF do publikacji ma 6 471 182 B.

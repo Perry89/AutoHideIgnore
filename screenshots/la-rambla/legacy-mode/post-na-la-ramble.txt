@@ -1,19 +1,39 @@
-Mała aktualizacja La Rambla Cleanera po liftingu FCBarca.com 🙂
+La Rambla Cleaner po przebudowie FCBarca.com 🙂 Pełny przegląd funkcji ze screenami „przed/po”.
 
-Największa nowość to opcjonalny Legacy Mode dla tych, którzy tęsknią za poprzednim wyglądem. Klasyczne bordowe menu, stadion w tle i osobne karty wpisów — wygląd inspirowany starą Ramblą, z obsługą trybu dziennego i nocnego. Włączacie go jednym przełącznikiem w menu dodatku.
+NOWOŚĆ: LEGACY MODE
+Opcjonalny wygląd inspirowany starą Ramblą: bordowe menu, stadion w tle, osobne karty wpisów, inne odstępy i czytelniejsze odpowiedzi. Obsługuje dzień/noc. Na screenach widać menu i kilka postów naraz.
+Dzień — menu i kilka wpisów: https://zapodaj.net/plik-MJ6ig5J8PM
+Noc: https://zapodaj.net/plik-cfSBas6yRr
 
-Co jeszcze poprawiłem:
-• Obsługa nowego blokowania użytkowników. Znika również komunikat „Post zablokowanego użytkownika / Odblokuj @…”, a nie tylko treść wpisu.
-• Dostosowanie dotychczasowych funkcji do nowej strony: kategorii i filtrowania tematów, ukrywania wzmianek o zablokowanych, komentarzy z postami z X oraz Borneo Tłumacza.
-• Ukrywane wpisy nie zostawiają pustych miejsc; w Legacy Mode znikają też puste przerwy po reklamach zablokowanych przez adblocka.
-• Czytelniejsze zagnieżdżone odpowiedzi: mniejsze wcięcia, bez nakładających się teł i bordowego paska zaznaczenia.
-• Kategorie dopasowane do jasnego i ciemnego motywu oraz polskie przyciski tłumacza.
-• Obsługa wpisów i odpowiedzi doładowywanych podczas przewijania.
+POZOSTAŁE FUNKCJE
+• Kategorie komentarzy: polityka, transfery, football, plotki, inny sport, gry, technologia, film i muzyka. Etykiety można wyłączyć. Rozpoznawanie na podstawie słów i fraz może się pomylić.
 
-Screeny:
-Panel dodatku: https://zapodaj.net/plik-5QGWJQB1HA
-Legacy Mode — dzień: https://zapodaj.net/plik-vn6Ne2KoGD
-Legacy Mode — noc: https://zapodaj.net/plik-J8U6tR23d6
-Zagnieżdżone odpowiedzi: https://zapodaj.net/plik-aTc6oyBNkI
+Słowa kluczowe kategorii są też trzymane w bazie danych, więc mogę je uzupełniać bez aktualizacji wtyczki. Jeśli zauważycie słowa lub frazy, których dana kategoria nie wyłapuje, napiszcie do mnie — dodam je do słownika. Dodatek pobiera zmiany automatycznie przy sprawdzaniu aktualizacji słowników, najwyżej raz na 24 godziny.
+https://zapodaj.net/plik-8Fmr5kQ4xB
 
-Na razie pokazuję podgląd zmian — paczka z aktualizacją będzie po zakończeniu poprawek. Dajcie znać, co jeszcze wymaga dopracowania 🙂
+• Filtrowanie tematów: zaznaczasz kategorię w menu, a pasujące wpisy znikają bez pozostawiania pustych wierszy. Wyłączenie kategorii wyłącza też ten filtr.
+https://zapodaj.net/plik-6ggBz7q9VT
+
+• Ukrywanie całych komentarzy z postami z X — razem z dopisanym tekstem, nie tylko samej wklejki.
+
+Od siebie: nie mam mediów społecznościowych i nie bardzo chcę z nich korzystać ani oglądać ich treści. Dlatego dorzuciłem opcję ukrywania postów z X. X czy Twitter — jak zwał, tak zwał — to dla mnie rak. Skoro wchodzę na La Ramblę, to czasami po prostu nie chcę widzieć tego gówna, które jest tam produkowane.
+https://zapodaj.net/plik-l2oVDQtmxK
+
+• Borneo Tłumacz: „Przetłumacz” poprawia polską pisownię, gramatykę i interpunkcję. To korekta tekstu, nie zmiana języka. Linki i @wzmianki pozostają klikalne; wyłączenie funkcji przywraca oryginał. AI może się pomylić. Tekst trafia do usługi korekty dopiero po kliknięciu, a gotowe poprawki są współdzielone w bazie.
+https://zapodaj.net/plik-n5cvJ4zERa
+
+• Zablokowani użytkownicy: znika ich komentarz i komunikat „Odblokuj @…, aby zobaczyć treść”. Blokadami zarządzasz na FCBarca.com.
+https://zapodaj.net/plik-pLlN14LTqm
+
+• Opcjonalne ukrywanie komentarzy innych osób zawierających @wzmianki o zablokowanych.
+https://zapodaj.net/plik-EefOs3ofBy
+
+• Blokowanie wpływa również na treści w bocznych „Gorących dyskusjach”.
+https://zapodaj.net/plik-BVcoyrMTgU
+
+Wszystko ustawisz przez ikonę dodatku. Preferencje są zapamiętywane, a filtry działają też na doładowywanych wpisach i odpowiedziach. Dodatek zmienia wyłącznie Twój widok.
+Panel: https://zapodaj.net/plik-u0xv2J5odu
+
+Po liftingu strony dostosowałem dotychczasowe funkcje do nowego blokowania i układu komentarzy, poprawiłem zagnieżdżone odpowiedzi, kolory dzień/noc i polskie przyciski. W Legacy Mode zwijają się też puste miejsca po reklamach zablokowanych przez adblocker.
+
+Chrome 2.4.10 i Firefox 2.4.11 zostały wysłane do sklepów. Dajcie znać, co jeszcze wymaga dopracowania 🙂
