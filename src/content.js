@@ -512,14 +512,15 @@ function commentRow(comment) {
 const hiddenCommentRows = new WeakMap();
 function setCommentHidden(comment, hidden) {
     const row = commentRow(comment);
-    comment.style.display = hidden ? "none" : "";
+    const display = hidden ? "none" : "";
+    if (comment.style.display !== display) comment.style.display = display;
     if (row === comment) return;
     if (hidden) {
         if (!hiddenCommentRows.has(row)) hiddenCommentRows.set(row, row.style.display || "");
-        row.style.display = "none";
+        if (row.style.display !== "none") row.style.display = "none";
     } else if (hiddenCommentRows.has(row)) {
         // React may replace the comment while retaining its padded feed row.
-        row.style.display = hiddenCommentRows.get(row);
+        if (row.style.display !== hiddenCommentRows.get(row)) row.style.display = hiddenCommentRows.get(row);
         hiddenCommentRows.delete(row);
     }
 }
@@ -869,6 +870,7 @@ async function processComments() {
     try {
         if (!isExtensionAlive()) return;
 
+        removeIgnoredComments();
         applyLegacyMode(await storageGet(STORAGE_KEYS.legacyModeEnabled, false));
         updateUsernameMap();
         updateIgnoredUsersFromDOM();
@@ -935,6 +937,8 @@ async function loadCategoryDictionary() {
 }
 
 async function init() {
+    // Blocked notices need no stored settings or network response.
+    removeIgnoredComments();
     loadCategoryDictionary();
     await loadIgnoredUsersFromStorage();
     updateUsernameMap();
@@ -948,6 +952,10 @@ if (document.readyState === "loading") {
 } else {
     init();
 }
+
+// Reapply after full loading and back/forward-cache restoration too.
+globalThis.addEventListener?.("load", () => { removeIgnoredComments(); processComments(); });
+globalThis.addEventListener?.("pageshow", () => { removeIgnoredComments(); processComments(); });
 
 ext.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && [STORAGE_KEYS.borneoTranslatorEnabled, STORAGE_KEYS.hideXPostsEnabled,
@@ -966,6 +974,9 @@ const observer = new MutationObserver(mutations => {
         (mutation.target.nodeType === 3 ? mutation.target.parentElement : mutation.target)?.closest?.(COMMENT_SELECTOR) ||
         mutation.target.querySelector?.(COMMENT_SELECTOR))) return;
 
+    // React can restore inline styles without changing text or classes.
+    removeIgnoredComments();
+
     // Keep the first deadline: continuous site updates must not postpone filtering.
     if (observerTimeout !== null) return;
     observerTimeout = setTimeout(() => {
@@ -979,5 +990,5 @@ observer.observe(document.documentElement, {
     characterData: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["class"]
+    attributeFilter: ["class", "style"]
 });
