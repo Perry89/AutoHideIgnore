@@ -1,6 +1,6 @@
 {
   "name": "la-rambla-cleaner-opera",
-  "version": "2.4.14",
+  "version": "2.4.16",
   "description": "Opera extension for hiding blocked users and filtering fcbarca.com comment categories.",
   "private": true,
   "scripts": {
