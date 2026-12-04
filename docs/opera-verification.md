@@ -37,3 +37,10 @@ Live FCBarca checks completed after the Cloudflare gate cleared:
 
 
 This branch is not an Opera Add-ons store submission and makes no claim about Opera mobile support.
+
+
+## Automatic processing fix — 2026-12-04
+
+The mutation observer now preserves the first scheduled processing deadline rather than resetting it on every mutation. It also watches text changes and the document root, so replacing page content cannot leave it attached to a detached body.
+
+Validation: 34 tests pass on the Opera branch, including a regression that simulates continuous mutations and edits a comment into and out of a filtered category without popup messages. Manually verified in Opera after Cloudflare clearance: category labels and Legacy Mode applied with the popup closed; newly expanded replies received labels automatically; light/night switching updated the cards; navigation from the feed to a discussion preserved styling and categorized newly loaded replies. No extension popup was opened during these checks. The correction is local and has not been submitted to stores.

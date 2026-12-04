@@ -963,16 +963,20 @@ let observerTimeout = null;
 const observer = new MutationObserver(mutations => {
     if (!isExtensionAlive()) return;
     if (!mutations.some(mutation => mutation.type === "childList" ||
-        mutation.target.closest?.(COMMENT_SELECTOR) || mutation.target.querySelector?.(COMMENT_SELECTOR))) return;
+        (mutation.target.nodeType === 3 ? mutation.target.parentElement : mutation.target)?.closest?.(COMMENT_SELECTOR) ||
+        mutation.target.querySelector?.(COMMENT_SELECTOR))) return;
 
-    clearTimeout(observerTimeout);
+    // Keep the first deadline: continuous site updates must not postpone filtering.
+    if (observerTimeout !== null) return;
     observerTimeout = setTimeout(() => {
+        observerTimeout = null;
         processComments();
     }, 100);
 });
 
-observer.observe(document.body, {
+observer.observe(document.documentElement, {
     childList: true,
+    characterData: true,
     subtree: true,
     attributes: true,
     attributeFilter: ["class"]
