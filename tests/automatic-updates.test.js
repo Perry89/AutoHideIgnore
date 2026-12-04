@@ -46,3 +46,37 @@ test('continuous page changes cannot defer filtering; edited text is filtered wi
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(comment.style.display, '', 'edits restore posts automatically too');
 });
+
+test('blocked notices hide before storage resolves, after page load, and when hydration restores styles', () => {
+    const { document } = parseHTML('<html><body><div class="flex-col"><div><div id="comment-1">Post zablokowanego użytkownika Odblokuj <a>@Test</a>, aby zobaczyć treść.</div></div></div></body></html>');
+    const events = {};
+    let observe, options;
+    const context = vm.createContext({ document, URL, console,
+        addEventListener: (name, callback) => { events[name] = callback; },
+        setTimeout() { return 1; },
+        MutationObserver: class {
+            constructor(callback) { observe = callback; }
+            observe(root, settings) { options = settings; }
+        },
+        chrome: {
+            runtime: { id: 'test', sendMessage: () => new Promise(() => {}), onMessage: { addListener() {} } },
+            storage: { local: { get: () => new Promise(() => {}), set: async () => {} }, onChanged: { addListener() {} } }
+        }
+    });
+    vm.runInContext(fs.readFileSync('src/content.js', 'utf8'), context);
+    const card = document.getElementById('comment-1');
+    const row = card.parentElement;
+    assert.equal(card.style.display, 'none', 'initial hiding does not await storage');
+    assert.equal(row.style.display, 'none');
+    assert.ok(options.attributeFilter.includes('style'));
+    card.style.display = '';
+    row.style.display = '';
+    observe([{ type: 'attributes', attributeName: 'style', target: card }]);
+    assert.equal(card.style.display, 'none', 'hydration reset is immediately corrected');
+    assert.equal(row.style.display, 'none');
+    for (const event of ['load', 'pageshow']) {
+        card.style.display = '';
+        events[event]();
+        assert.equal(card.style.display, 'none', event);
+    }
+});
