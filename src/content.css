@@ -110,14 +110,14 @@ html[data-lrc-legacy] [data-site-header] > div {
 html[data-lrc-legacy] [data-site-header] .container {
     max-width: 1200px;
 }
-html[data-lrc-legacy] [data-site-header] nav {
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] {
     height: 64px;
     gap: 0;
     padding: 0;
     border: 0;
     background: var(--lrc-legacy-burgundy);
 }
-html[data-lrc-legacy] [data-site-header] nav > a {
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] > a {
     justify-content: center;
     flex: 1 1 auto;
     padding: 0 20px;
@@ -126,12 +126,37 @@ html[data-lrc-legacy] [data-site-header] nav > a {
     font-weight: 600;
     font-size: 19px;
 }
-html[data-lrc-legacy] [data-site-header] nav > a:hover {
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] > a:hover {
     background: #ffffff0a;
 }
-html[data-lrc-legacy] [data-site-header] nav > a[aria-current="page"]::after {
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] > a[aria-current="page"]::after {
     top: 0;
     bottom: auto;
+}
+/* Keep the original two-tier desktop header after the site's single-row redesign.
+   CSS placement preserves React's links, focus order and menu event handlers. */
+@media (min-width: 768px) {
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 84px 64px;
+        height: auto !important;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div > nav[aria-label="Menu główne"] {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        min-width: 0;
+        display: flex;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) > div:first-child {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) > div:last-child {
+        grid-column: 2;
+        grid-row: 1;
+    }
 }
 html[data-lrc-legacy] main .matchday-strip { display: none; }
 html[data-lrc-legacy][data-lrc-rambla] main {
@@ -201,7 +226,8 @@ html[data-lrc-legacy] [data-lrc-card][data-lrc-theme="light"] {
     --lrc-card-line: #e6e8eb;
     --lrc-card-action: #a21c3d;
 }
-html[data-lrc-legacy] [data-lrc-card="top"] {
+html[data-lrc-legacy] [data-lrc-card="top"],
+html[data-lrc-legacy] [data-lrc-card="article"] {
     box-sizing: border-box;
     padding: 20px 20px 19px;
     margin-bottom: 20px;
@@ -210,7 +236,8 @@ html[data-lrc-legacy] [data-lrc-card="top"] {
     background: var(--lrc-card-bg);
     box-shadow: 0 1px 3px #0000000a;
 }
-html[data-lrc-legacy] [data-lrc-row] > [data-lrc-card="top"] { margin-bottom: 0; }
+html[data-lrc-legacy] [data-lrc-row] > [data-lrc-card="top"],
+html[data-lrc-legacy] [data-lrc-row] > [data-lrc-card="article"] { margin-bottom: 0; }
 html[data-lrc-legacy] [data-lrc-card="reply"] {
     padding: 14px 0 0;
     border: 0;
@@ -301,8 +328,9 @@ html[data-lrc-legacy][data-lrc-rambla] [data-lrc-editor] {
     }
 }
 @media (max-width: 767px) {
-    html[data-lrc-legacy] [data-site-header] nav { height: auto; }
-    html[data-lrc-legacy] [data-lrc-card="top"] { padding: 16px; }
+    html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] { height: auto; }
+    html[data-lrc-legacy] [data-lrc-card="top"],
+    html[data-lrc-legacy] [data-lrc-card="article"] { padding: 16px; }
     html[data-lrc-legacy] [data-lrc-card="reply"] { padding: 10px 0 0; }
     html[data-lrc-legacy] [data-lrc-thread] { margin-left: 4px !important; padding-left: 8px !important; }
     html[data-lrc-legacy][data-lrc-rambla] [data-lrc-composer] { padding: 12px; }
@@ -314,6 +342,30 @@ html[data-lrc-legacy][data-lrc-rambla] [data-lrc-feed-panel] {
     margin-left: 0 !important;
     margin-right: 0 !important;
     border-radius: 0;
+}
+/* Article previews now share the wall with comments. Give their author strip
+   the same paired background/ink palette as the rest of the card. */
+html[data-lrc-legacy] [data-lrc-article-header],
+html[data-lrc-legacy] [data-lrc-article-header] a,
+html[data-lrc-legacy] [data-lrc-article-header] span.font-semibold {
+    color: var(--lrc-card-ink) !important;
+}
+html[data-lrc-legacy] [data-lrc-article-header] > div > div:last-child {
+    color: var(--lrc-card-muted) !important;
+}
+/* Center the reading column; retain the site's sidebar content below it
+   rather than reserving an empty column to the right of the article. */
+html[data-lrc-legacy] [data-lrc-article-layout] {
+    display: flex;
+    flex-direction: column !important;
+    align-items: center;
+}
+html[data-lrc-legacy] [data-lrc-article-layout] > div {
+    width: 100% !important;
+    max-width: 920px;
+    min-width: 0;
+    flex: none;
+    margin-inline: auto;
 }
 html[data-lrc-legacy][data-lrc-rambla] [data-lrc-feed-panel]:has(a.font-semibold.text-brand-navy) > .flex {
     color: #d3deeb;
@@ -328,7 +380,7 @@ html[data-lrc-legacy] [data-lrc-card="top"] > div[class*="border-dashed"] {
 
 /* Bundle the original stadium so the retired asset host is not required. */
 html[data-lrc-legacy][data-lrc-rambla] main {
-    background: #082c50 url("images/legacy-stadium.png") center top / cover no-repeat fixed !important;
+    background: #082c50 var(--lrc-stadium, none) center top / cover no-repeat fixed !important;
 }
 html[data-lrc-legacy] [data-lrc-meta] > .la-rambla-cleaner-category-label { order: 1; }
 html[data-lrc-legacy] [data-lrc-meta] > .borneo-translator { order: 2; }
@@ -339,21 +391,7 @@ html[data-lrc-legacy] [data-lrc-controls] { order: 3; margin-left: auto; }
 
 /* Original typography: Ubuntu for reading, Rajdhani for navigation and authors.
    Bundled fonts avoid third-party font requests and work offline. */
-@font-face {
-    font-family: "LRC Ubuntu";
-    src: url("fonts/ubuntu-regular.ttf") format("truetype");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: "LRC Rajdhani";
-    src: url("fonts/rajdhani-semibold.ttf") format("truetype");
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-html[data-lrc-legacy] [data-site-header] nav > a,
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] > a,
 html[data-lrc-legacy] [data-lrc-card] a.font-semibold[href*="/users/"] {
     font-family: "LRC Rajdhani", Rajdhani, sans-serif;
     font-weight: 600;
