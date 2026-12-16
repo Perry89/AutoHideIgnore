@@ -793,11 +793,29 @@ function applyLegacyMode(enabled) {
         return;
     }
     root.setAttribute("data-lrc-legacy", "true");
+    // Chromium resolves URLs in manifest-injected CSS against the page URL.
+    // Resolve bundled assets through the runtime instead of the FCBarca host.
+    if (!document.getElementById("lrc-legacy-assets") && ext.runtime?.getURL) {
+        const assets = document.createElement("style");
+        assets.id = "lrc-legacy-assets";
+        const assetURL = path => JSON.stringify(ext.runtime.getURL("src/" + path));
+        assets.textContent = `
+            @font-face { font-family: "LRC Ubuntu"; src: url(${assetURL("fonts/ubuntu-regular.ttf")}) format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+            @font-face { font-family: "LRC Rajdhani"; src: url(${assetURL("fonts/rajdhani-semibold.ttf")}) format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+            html[data-lrc-legacy] { --lrc-stadium: url(${assetURL("images/legacy-stadium.png")}); }
+        `;
+        (document.head || root).appendChild(assets);
+    }
+
     const mark = (node, role) => {
         if (node) node.setAttribute("data-lrc-" + role, "");
     };
     const main = document.querySelector("main");
     if (!main) return;
+    // Article pages reserve a desktop ad column even when it is empty.
+    // Mark the reading layout separately from article previews in the wall.
+    const articlePage = main.querySelector("article:has(h1)");
+    mark(articlePage?.firstElementChild, "article-layout");
     const rambla = Boolean(main.querySelector('h1 a[href="/la-rambla"]'));
     root.toggleAttribute("data-lrc-rambla", rambla);
     if (rambla) {
@@ -819,6 +837,14 @@ function applyLegacyMode(enabled) {
         // The text overlay and textarea must retain matching geometry and colors.
         mark(editorBox, "editor");
         mark(editorBox?.parentElement, "composer");
+        main.querySelectorAll('.feed-items article:has(h3):has(a[href*="/news/"])').forEach(article => {
+            article.setAttribute("data-lrc-card", "article");
+            const author = article.querySelector('a.font-semibold[href*="/users/"], span.font-semibold');
+            article.setAttribute("data-lrc-theme", author?.classList.contains("text-brand-navy") ? "light" : "dark");
+            mark(article.firstElementChild, "article-header");
+            const row = article.parentElement;
+            if (row?.classList.contains("py-8")) mark(row, "row");
+        });
     }
     main.querySelectorAll("[id^='comment-']").forEach(comment => {
         const parentComment = comment.parentElement?.closest(COMMENT_SELECTOR);
