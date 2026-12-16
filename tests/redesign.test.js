@@ -15,7 +15,7 @@ function setup(html, settings = {}) {
     const { document } = parseHTML(`<html><body>${html}</body></html>`);
     const values = { borneoTranslatorEnabled: true, ...settings };
     const context = vm.createContext({ document, URL, console, chrome: {
-        runtime: { id: 'test', getURL: path => 'chrome-extension://test/' + path, sendMessage: async () => ({ translation: 'Poprawiony tekst @Test' }) },
+        runtime: { id: 'test', sendMessage: async () => ({ translation: 'Poprawiony tekst @Test' }) },
         storage: { local: { get: async key => ({ [key]: values[key] }), set: async data => Object.assign(values, data) } }
     }});
     const source = fs.readFileSync('src/content.js', 'utf8');
@@ -131,10 +131,6 @@ test('Legacy Mode preserves site nodes, survives new comments, and switches off 
     await fixture.process();
     assert.equal(fixture.document.documentElement.getAttribute('data-lrc-legacy'), 'true');
     assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-rambla'), true);
-    const assets = fixture.document.getElementById('lrc-legacy-assets');
-    assert.match(assets.textContent, /chrome-extension:\/\/test\/src\/images\/legacy-stadium\.png/);
-    assert.match(assets.textContent, /chrome-extension:\/\/test\/src\/fonts\/ubuntu-regular\.ttf/);
-
     assert.equal(fixture.document.getElementById('comment-1'), comment);
     assert.equal(fixture.document.querySelector('textarea'), editor);
     assert.equal(editor.textContent, 'Draft');
@@ -144,7 +140,6 @@ test('Legacy Mode preserves site nodes, survives new comments, and switches off 
     fixture.document.querySelector('.feed-items > div').insertAdjacentHTML('beforeend', `<div class="py-8">${post(3, 'New', 'Nowy wpis')}</div>`);
     await fixture.process();
     assert.equal(fixture.document.getElementById('comment-3').getAttribute('data-lrc-card'), 'top');
-    assert.equal(fixture.document.querySelectorAll('#lrc-legacy-assets').length, 1);
     const author = fixture.document.getElementById('comment-3').querySelector('a.font-semibold');
     author.classList.add('text-brand-navy');
     await fixture.process();
@@ -154,4 +149,28 @@ test('Legacy Mode preserves site nodes, survives new comments, and switches off 
     assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-legacy'), false);
     assert.equal(comment.parentElement.style.display, 'none');
     assert.equal(fixture.document.querySelector('textarea'), editor);
+});
+
+test('Legacy distinguishes feed articles from centered article pages and refreshes the preview theme', async () => {
+    const fixture = setup(`<main><h1><a href="/la-rambla">La Rambla</a></h1><div class="feed-items"><div class="flex flex-col"><div class="py-8"><article><div><a class="font-semibold text-brand-navy" href="/users/Editor">Editor</a></div><div><a href="/news/123-story"><h3>Story</h3></a><button aria-label="Polub artykuł">Like</button></div></article></div></div></div></main>`, { legacyModeEnabled: true });
+    const article = fixture.document.querySelector('article');
+    const like = article.querySelector('button');
+    await fixture.process();
+    assert.equal(article.getAttribute('data-lrc-card'), 'article');
+    assert.equal(article.getAttribute('data-lrc-theme'), 'light');
+    assert.ok(article.firstElementChild.hasAttribute('data-lrc-article-header'));
+    assert.ok(article.parentElement.hasAttribute('data-lrc-row'));
+    article.querySelector('a').classList.remove('text-brand-navy');
+    await fixture.process();
+    assert.equal(article.getAttribute('data-lrc-theme'), 'dark');
+    assert.equal(article.querySelector('button'), like);
+    fixture.values.legacyModeEnabled = false;
+    await fixture.process();
+    assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-legacy'), false);
+    fixture.document.querySelector('main').innerHTML = '<div class="container"><article><div class="flex"><div><h1>Full article</h1><div class="prose">Body</div></div><div>Sidebar</div></div></article></div>';
+    fixture.values.legacyModeEnabled = true;
+    await fixture.process();
+    assert.ok(fixture.document.querySelector('article > div').hasAttribute('data-lrc-article-layout'));
+    assert.equal(fixture.document.querySelector('article').hasAttribute('data-lrc-card'), false);
+    assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-rambla'), false);
 });

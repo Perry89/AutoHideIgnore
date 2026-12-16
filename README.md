@@ -1,6 +1,6 @@
 # La Rambla Cleaner
 
-Dodatek do Chrome, Firefoksa i Opery, który ułatwia czytanie komentarzy na FCBarca.com i w sekcji La Rambla.
+Dodatek do Chrome, Firefoksa, Opery i Microsoft Edge, który ułatwia czytanie komentarzy na FCBarca.com i w sekcji La Rambla.
 
 ## Ukrywanie ignorowanych użytkowników
 
@@ -32,7 +32,7 @@ Kliknij ikonę La Rambla Cleaner na pasku przeglądarki, aby otworzyć okienko u
 
 ## Obsługiwane przeglądarki
 
-Dodatek jest dostępny dla Chrome oraz Firefoksa. Wersja dla Firefoksa wymaga co najmniej Firefoksa 140 na komputerze lub Firefoksa 142 na Androidzie.
+Dodatek obsługuje Chrome, Firefox, Operę oraz Microsoft Edge. Wersja dla Firefoksa wymaga co najmniej Firefoksa 140 na komputerze lub Firefoksa 142 na Androidzie.
 
 ### Kategorie i wygląd nagłówków
 Słowniki wszystkich kategorii obejmują dodatkowe nazwy i frazy; polityka uwzględnia m.in. partie, polityków, sądy, praworządność, gospodarkę i sprawy międzynarodowe. Dopasowanie pomija nicki i adresy URL, obsługuje polskie znaki oraz frazy wielowyrazowe. Nadal jest to heurystyka wymagająca co najmniej dwóch dopasowań i może się mylić.
@@ -72,8 +72,11 @@ Tryb korzysta z istniejących przycisków i odnośników nowego serwisu. Obsług
 
 Zmiany robocze są sprawdzane na rozpakowanym dodatku w Firefoksie. Archiwa zostaną przygotowane po zakończeniu wszystkich uzgodnionych zmian.
 
-## Opera (desktop)
 
-Gałąź `codex/opera-store` bazuje na `chrome-store` i zachowuje Manifest V3 oraz service worker. Osobny manifest to `manifest.opera.json`. Build: `python3 scripts/build.py --browser opera`. Powstają folder `dist/opera` do testów i archiwum ZIP.
+## Microsoft Edge
 
-Testowanie: otwórz `opera://extensions`, włącz tryb programisty, wybierz „Load unpacked” i wskaż `dist/opera`. Następnie otwórz https://www.fcbarca.com/la-rambla, przypnij ikonę dodatku i sprawdź przełączniki. Nie ma dodatkowych uprawnień względem wersji Chrome. Wersja dotyczy Opery na komputerze.
+Build: `python3 scripts/build.py --browser edge`. Produces `dist/edge/` and `dist/la-rambla-cleaner-edge-2.4.18.zip`. The default build also includes Edge.
+
+For local installation open `edge://extensions`, enable Developer mode, select **Load unpacked** and choose `dist/edge/`. Allow the extension to run on FCBarca.com so saved filters apply automatically. Configured packages contain the local Firebase configuration; do not commit generated builds or configuration.
+
+Edge uses Manifest V3, the Chromium `chrome` API namespace, a background service worker, storage, and the same FCBarca host permissions. No new permissions are required. Store publication is separate from local compatibility.

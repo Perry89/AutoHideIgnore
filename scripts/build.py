@@ -9,9 +9,9 @@ root = Path(__file__).resolve().parent.parent
 config_path = root / "translation-config.local.json"
 config = json.loads(config_path.read_text()) if config_path.exists() else {"apiKey": "", "endpoint": ""}
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--browser", choices=["chrome", "firefox", "opera", "all"], default="all")
+parser.add_argument("--browser", choices=["chrome", "firefox", "opera", "edge", "all"], default="all")
 args = parser.parse_args()
-for browser, suffix in [("chrome", "zip"), ("firefox", "xpi"), ("opera", "zip")]:
+for browser, suffix in [("chrome", "zip"), ("firefox", "xpi"), ("opera", "zip"), ("edge", "zip")]:
     if args.browser not in ("all", browser):
         continue
     destination = root / "dist" / browser
