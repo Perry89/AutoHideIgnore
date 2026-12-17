@@ -22,6 +22,13 @@ for browser, suffix in [("chrome", "zip"), ("firefox", "xpi"), ("opera", "zip"),
     if not manifest_path.exists():
         manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
+    # Edge discovers store listing languages from localized manifest messages.
+    # Remove a previous build's locales when the selected manifest is not localized.
+    locales_destination = destination / "_locales"
+    if locales_destination.exists():
+        shutil.rmtree(locales_destination)
+    if manifest.get("default_locale"):
+        shutil.copytree(root / "_locales", locales_destination)
     (destination / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (destination / "src/translation-config.js").write_text(
         "globalThis.BORNEO_TRANSLATION_CONFIG = " + json.dumps(config, indent=2) + ";\n"
