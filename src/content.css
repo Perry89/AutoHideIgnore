@@ -1,0 +1,431 @@
+/* Compact additions that follow the site's comment header baseline. */
+.comment__meta.la-rambla-cleaner-meta {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 4px;
+}
+.la-rambla-cleaner-category-label {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    vertical-align: middle;
+    margin: 5px 0 0 6px;
+    padding: 0 6px;
+    min-height: 20px;
+    border-radius: 4px;
+    background: #a21d3d0d;
+    color: #a21d3d;
+    font: 600 12px/20px Arial, sans-serif;
+    white-space: nowrap;
+}
+.borneo-translator {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    vertical-align: middle;
+    gap: 6px;
+    margin: 5px 0 0 6px;
+}
+.borneo-translator > button.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 20px;
+    height: auto;
+    margin: 0;
+    padding: 0 6px;
+    border: 1px solid #a21d3d55;
+    border-radius: 4px;
+    background: transparent;
+    color: #a21d3d;
+    font: 500 12px/18px Arial, sans-serif;
+    text-transform: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.borneo-translator > button.button:hover:not(:disabled) { background: #a21d3d0d; }
+.borneo-translator > button.button:focus-visible { outline: 2px solid #a21d3d; outline-offset: 2px; }
+.borneo-translator > button.button:disabled { cursor: default; opacity: .7; }
+.borneo-translator [role="status"]:empty { display: none; }
+
+/* The redesigned site uses utility classes instead of .comment__meta. */
+[id^="comment-"] .la-rambla-cleaner-meta {
+    flex-wrap: wrap;
+    row-gap: 4px;
+}
+[id^="comment-"]:not(.comment) .la-rambla-cleaner-category-label {
+    color: inherit;
+    background: #8496b326;
+    margin-top: 0;
+}
+[id^="comment-"]:not(.comment) .borneo-translator { margin-top: 0; }
+[id^="comment-"]:not(.comment) .borneo-translator > button.button {
+    color: inherit;
+    border-color: currentColor;
+}
+
+/* Match the site's per-section day/night switch, including article discussions. */
+[id^="comment-"]:not(.comment) {
+    --lrc-control-color: #f0d7df;
+    --lrc-control-bg: #f0d7df14;
+}
+[id^="comment-"]:not(.comment):has(a.font-semibold.text-brand-navy) {
+    --lrc-control-color: #8b1e3f;
+    --lrc-control-bg: #8b1e3f0d;
+}
+[id^="comment-"]:not(.comment) .la-rambla-cleaner-category-label,
+[id^="comment-"]:not(.comment) .borneo-translator > button.button {
+    color: var(--lrc-control-color);
+    background: var(--lrc-control-bg);
+}
+[id^="comment-"]:not(.comment) .borneo-translator > button.button:hover:not(:disabled) {
+    background: #8496b333;
+}
+[id^="comment-"]:not(.comment) .borneo-translator > button.button:focus-visible {
+    outline-color: var(--lrc-control-color);
+}
+
+/* Legacy Mode — matched to main.fcbarca.com/la-rambla.
+   All rules are gated by one attribute; the site's DOM and events stay intact. */
+html[data-lrc-legacy] {
+    --lrc-legacy-navy: #082c50;
+    --lrc-legacy-burgundy: #a21c3d;
+}
+html[data-lrc-legacy] body,
+html[data-lrc-legacy] main,
+html[data-lrc-legacy] main .font-reading,
+html[data-lrc-legacy] main .font-display {
+    font-family: "LRC Ubuntu", Ubuntu, Arial, sans-serif;
+}
+html[data-lrc-legacy] [data-site-header] {
+    position: relative !important;
+    top: auto !important;
+    background: var(--lrc-legacy-navy) !important;
+}
+html[data-lrc-legacy] [data-site-header] > div {
+    background: transparent !important;
+}
+html[data-lrc-legacy] [data-site-header] .container {
+    max-width: 1200px;
+}
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] {
+    height: 64px;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: var(--lrc-legacy-burgundy);
+}
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] > a {
+    justify-content: center;
+    flex: 1 1 auto;
+    padding: 0 20px;
+    border-right: 1px solid #ffffff1a;
+    font-family: "LRC Ubuntu", Ubuntu, Arial, sans-serif;
+    font-weight: 600;
+    font-size: 19px;
+}
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] > a:hover {
+    background: #ffffff0a;
+}
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] > a[aria-current="page"]::after {
+    top: 0;
+    bottom: auto;
+}
+/* Keep the original two-tier desktop header after the site's single-row redesign.
+   CSS placement preserves React's links, focus order and menu event handlers. */
+@media (min-width: 768px) {
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 84px 64px;
+        height: auto !important;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div > nav[aria-label="Menu główne"] {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        min-width: 0;
+        display: flex;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) > div:first-child {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) > div:last-child {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+html[data-lrc-legacy] main .matchday-strip { display: none; }
+html[data-lrc-legacy][data-lrc-rambla] main {
+    background: transparent !important;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-container] {
+    max-width: 1200px;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-section] {
+    padding-top: 24px !important;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-hero] {
+    margin-bottom: 24px !important;
+    align-items: center;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-hero] h1 {
+    margin: 0;
+    font: 400 16px/1.5 "LRC Ubuntu", Ubuntu, Arial, sans-serif;
+    color: #a3b5c9;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-hero] p {
+    margin-top: 4px;
+    font-size: 13px;
+    opacity: .8;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-sidebar] > div {
+    padding: 24px 25px;
+    border: 1px solid #ffffff0c;
+    background: var(--lrc-legacy-navy);
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-sidebar] h3 {
+    font: 600 32px/1.2 "LRC Rajdhani", Rajdhani, sans-serif;
+    color: #fff;
+    letter-spacing: 0;
+    text-transform: none;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-sidebar] blockquote {
+    padding-left: 0;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-sidebar] blockquote > [aria-hidden] {
+    display: none;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-sidebar] blockquote p {
+    font-size: 15px;
+    line-height: 1.65;
+    font-style: normal;
+}
+html[data-lrc-legacy][data-lrc-rambla] .feed-items { border: 0; }
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-row] {
+    padding: 0 !important;
+    border: 0 !important;
+    margin-bottom: 20px;
+}
+html[data-lrc-legacy] [data-lrc-card] {
+    --lrc-card-bg: #102e49;
+    --lrc-card-reply: #163650;
+    --lrc-card-ink: #e4e9ef;
+    --lrc-card-muted: #a9bacb;
+    --lrc-card-line: #ffffff14;
+    --lrc-card-action: #f0c4d2;
+}
+html[data-lrc-legacy] [data-lrc-card][data-lrc-theme="light"] {
+    --lrc-card-bg: #fff;
+    --lrc-card-reply: #f5f6f7;
+    --lrc-card-ink: #696969;
+    --lrc-card-muted: #888;
+    --lrc-card-line: #e6e8eb;
+    --lrc-card-action: #a21c3d;
+}
+html[data-lrc-legacy] [data-lrc-card="top"],
+html[data-lrc-legacy] [data-lrc-card="article"] {
+    box-sizing: border-box;
+    padding: 20px 20px 19px;
+    margin-bottom: 20px;
+    border: 1px solid var(--lrc-card-line);
+    border-radius: 6px;
+    background: var(--lrc-card-bg);
+    box-shadow: 0 1px 3px #0000000a;
+}
+html[data-lrc-legacy] [data-lrc-row] > [data-lrc-card="top"],
+html[data-lrc-legacy] [data-lrc-row] > [data-lrc-card="article"] { margin-bottom: 0; }
+html[data-lrc-legacy] [data-lrc-card="reply"] {
+    padding: 14px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+html[data-lrc-legacy] [data-lrc-thread-shell] {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    gap: 14px;
+}
+html[data-lrc-legacy] [data-lrc-thread] {
+    margin: 16px 0 0 16px !important;
+    padding-left: 16px !important;
+    border-left: 1px solid var(--lrc-card-line) !important;
+}
+html[data-lrc-legacy] [data-lrc-card]::before,
+html[data-lrc-legacy] [data-lrc-thread-shell]::before,
+html[data-lrc-legacy] [data-lrc-thread-shell]::after {
+    content: none !important;
+}
+/* The new site's permalink marker uses offsets incompatible with legacy padding. */
+html[data-lrc-legacy] [data-lrc-card] span.absolute.inset-y-0.bg-brand-red,
+html[data-lrc-legacy] [data-lrc-card] span.absolute.inset-y-0.bg-brand-red-light {
+    display: none;
+}
+/* Ad blockers remove the ad, but leave the feed slot's padding and border. */
+html[data-lrc-legacy] .feed-items > .flex-col > div:has(> .ad-reserve > ins:empty) {
+    display: none;
+}
+html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] p.font-reading {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--lrc-card-ink);
+}
+html[data-lrc-legacy] [data-lrc-meta] {
+    align-items: center;
+    margin-bottom: 5px;
+}
+html[data-lrc-legacy] [data-lrc-meta] time {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--lrc-card-muted);
+}
+html[data-lrc-legacy] [data-lrc-meta] time[data-lrc-date] { font-size: 0; }
+html[data-lrc-legacy] [data-lrc-meta] time[data-lrc-date]::before {
+    content: attr(data-lrc-date);
+    font-size: 14px;
+}
+html[data-lrc-legacy] [data-lrc-card] a.font-semibold[href*="/users/"] {
+    font-family: "LRC Ubuntu", Ubuntu, Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+}
+html[data-lrc-legacy] [data-lrc-card] > .contents > .flex > a img {
+    width: 45px;
+    height: 45px;
+}
+html[data-lrc-legacy] [data-lrc-card] button {
+    font-family: "LRC Ubuntu", Ubuntu, Arial, sans-serif;
+}
+html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] ~ div > button,
+html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] ~ div > div > button {
+    color: var(--lrc-card-action);
+}
+html[data-lrc-legacy] [data-lrc-card] .la-rambla-cleaner-category-label,
+html[data-lrc-legacy] [data-lrc-card] .borneo-translator {
+    margin-top: 0;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-composer] {
+    padding: 20px;
+    border-radius: 6px;
+    background: var(--lrc-legacy-burgundy);
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-editor] {
+    border-radius: 3px;
+    border-color: #ffffff44;
+    box-shadow: none;
+}
+@media (min-width: 1024px) {
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-columns] {
+        grid-template-columns: 345px minmax(0, 1fr);
+        gap: 40px;
+    }
+}
+@media (max-width: 767px) {
+    html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] { height: auto; }
+    html[data-lrc-legacy] [data-lrc-card="top"],
+    html[data-lrc-legacy] [data-lrc-card="article"] { padding: 16px; }
+    html[data-lrc-legacy] [data-lrc-card="reply"] { padding: 10px 0 0; }
+    html[data-lrc-legacy] [data-lrc-thread] { margin-left: 4px !important; padding-left: 8px !important; }
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-composer] { padding: 12px; }
+}
+
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-feed-panel] {
+    background: transparent !important;
+    padding: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    border-radius: 0;
+}
+/* Article previews now share the wall with comments. Give their author strip
+   the same paired background/ink palette as the rest of the card. */
+html[data-lrc-legacy] [data-lrc-article-header],
+html[data-lrc-legacy] [data-lrc-article-header] a,
+html[data-lrc-legacy] [data-lrc-article-header] span.font-semibold {
+    color: var(--lrc-card-ink) !important;
+}
+html[data-lrc-legacy] [data-lrc-article-header] > div > div:last-child {
+    color: var(--lrc-card-muted) !important;
+}
+/* Center the reading column; retain the site's sidebar content below it
+   rather than reserving an empty column to the right of the article. */
+html[data-lrc-legacy] [data-lrc-article-layout] {
+    display: flex;
+    flex-direction: column !important;
+    align-items: center;
+}
+html[data-lrc-legacy] [data-lrc-article-layout] > div {
+    width: 100% !important;
+    max-width: 920px;
+    min-width: 0;
+    flex: none;
+    margin-inline: auto;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-feed-panel]:has(a.font-semibold.text-brand-navy) > .flex {
+    color: #d3deeb;
+}
+/* The pinned banner already sits inside a padded legacy card. */
+html[data-lrc-legacy] [data-lrc-card="top"] > div[class*="border-dashed"] {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+/* Bundle the original stadium so the retired asset host is not required. */
+html[data-lrc-legacy][data-lrc-rambla] main {
+    background: #082c50 var(--lrc-stadium, none) center top / cover no-repeat fixed !important;
+}
+html[data-lrc-legacy] [data-lrc-meta] > .la-rambla-cleaner-category-label { order: 1; }
+html[data-lrc-legacy] [data-lrc-meta] > .borneo-translator { order: 2; }
+html[data-lrc-legacy] [data-lrc-controls] { order: 3; margin-left: auto; }
+@media (max-width: 767px) {
+    html[data-lrc-legacy][data-lrc-rambla] main { background-attachment: scroll !important; }
+}
+
+/* Original typography: Ubuntu for reading, Rajdhani for navigation and authors.
+   Bundled fonts avoid third-party font requests and work offline. */
+html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] > a,
+html[data-lrc-legacy] [data-lrc-card] a.font-semibold[href*="/users/"] {
+    font-family: "LRC Rajdhani", Rajdhani, sans-serif;
+    font-weight: 600;
+}
+html[data-lrc-legacy] [data-lrc-card] a.font-semibold[href*="/users/"] {
+    font-size: 20px;
+    line-height: 1.5;
+}
+html[data-lrc-legacy] [data-lrc-card][data-lrc-theme="light"] a.font-semibold[href*="/users/"] {
+    color: #042340;
+}
+html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] p.font-reading {
+    line-height: 1.625;
+}
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-hero] p { display: none; }
+html[data-lrc-legacy][data-lrc-rambla] [data-lrc-container],
+html[data-lrc-legacy] [data-site-header] .container {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+html[data-lrc-legacy] [data-site-header] .container > div:first-child {
+    padding-top: 29px;
+    padding-bottom: 29px;
+}
+html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] ~ div button {
+    font-size: 16px;
+    font-weight: 400;
+}
+@media (min-width: 1024px) {
+    html[data-lrc-legacy] [data-lrc-card] > .contents > .flex { gap: 20px; }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-columns] {
+        grid-template-columns: minmax(240px, 30%) minmax(0, 1fr);
+        gap: 30px;
+    }
+}

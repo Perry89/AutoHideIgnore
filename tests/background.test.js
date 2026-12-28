@@ -33,3 +33,9 @@ test("authenticates and unwraps the callable result", async () => {
     assert.equal(calls[1].options.headers.Authorization, "Bearer token");
     assert.equal(JSON.parse(calls[1].options.body).data.commentId, message.commentId);
 });
+
+test("bare FCBarca domain is supported without allowing lookalike domains", async () => {
+    const send = background({}, () => assert.fail("Network called"));
+    assert.match((await send(message, { tab: { id: 1 }, url: "https://fcbarca.com/la-rambla" })).error, /konfigurację Firebase/);
+    assert.match((await send(message, { tab: { id: 1 }, url: "https://fcbarca.com.evil.test/" })).error, /Nieprawidłowy/);
+});

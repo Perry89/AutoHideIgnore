@@ -1,0 +1,6 @@
+Local fonts used by Legacy Mode to match main.fcbarca.com/la-rambla.
+Ubuntu Regular: https://fonts.gstatic.com/s/ubuntu/v21/4iCs6KVjbNBYlgo6eA.ttf
+License: Ubuntu Font Licence 1.0 (Ubuntu-LICENSE.txt).
+Rajdhani SemiBold: https://fonts.gstatic.com/s/rajdhani/v17/LDI2apCSOBg7S-QT7pbYF8Os.ttf
+License: SIL Open Font License 1.1 (Rajdhani-LICENSE.txt).
+Downloaded from Google Fonts on 2026-12-03. No third-party font requests are made by the extension.

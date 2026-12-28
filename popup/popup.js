@@ -52,11 +52,6 @@ async function notifyContentScript() {
     }
 }
 
-async function reloadActiveTab() {
-    const tab = await getActiveTab();
-    if (tab?.id) ext.tabs.reload(tab.id);
-}
-
 function getIgnoredCategories() {
     return storageGet("ignoredCategories", []);
 }
@@ -86,13 +81,29 @@ async function render() {
     const categoryToggle = document.getElementById("toggleCategorization");
     const borneoToggle = document.getElementById("toggleBorneoTranslator");
     const mentionToggle = document.getElementById("toggleMentionIgnore");
+    const legacyToggle = document.getElementById("toggleLegacyMode");
+    const hideXToggle = document.getElementById("toggleHideXPosts");
 
-    const [ignored, enabled, mentionEnabled, borneoEnabled] = await Promise.all([
+    const [ignored, enabled, mentionEnabled, borneoEnabled, hideXPosts, legacyEnabled] = await Promise.all([
         getIgnoredCategories(),
         getCategorizationEnabled(),
         getMentionIgnoreEnabled(),
-        storageGet("borneoTranslatorEnabled", true)
+        storageGet("borneoTranslatorEnabled", true),
+        storageGet("hideXPostsEnabled", false),
+        storageGet("legacyModeEnabled", false)
     ]);
+
+    legacyToggle.checked = legacyEnabled;
+    legacyToggle.onchange = async () => {
+        await storageSet({ legacyModeEnabled: legacyToggle.checked });
+        await notifyContentScript();
+    };
+
+    hideXToggle.checked = hideXPosts;
+    hideXToggle.onchange = async () => {
+        await storageSet({ hideXPostsEnabled: hideXToggle.checked });
+        await notifyContentScript();
+    };
 
     borneoToggle.checked = borneoEnabled;
     borneoToggle.onchange = async () => {
@@ -106,7 +117,7 @@ async function render() {
 
     mentionToggle.onchange = async () => {
         await setMentionIgnoreEnabled(mentionToggle.checked);
-        await reloadActiveTab();
+        await notifyContentScript();
     };
 
     categoryToggle.onchange = async () => {

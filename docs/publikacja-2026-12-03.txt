@@ -1,0 +1,9 @@
+Chrome Web Store: wersja 2.4.12, przesłana do recenzji 3 grudnia 2026.
+Status potwierdzony: Pending review. Automatyczna publikacja po zatwierdzeniu.
+ID: fhkgjjgjcpcmldbjckkhoglkooojdfao.
+
+Firefox Add-ons: wersja 2.4.13, zakończone zgłoszenie 6803288.
+Walidacja: 0 błędów, 0 ostrzeżeń. Status końcowy: Version Submitted.
+Publikacja nastąpi po zatwierdzeniu przez Mozilla.
+
+Archiwa zawierają oryginalne tło stadionu i lokalne fonty Legacy Mode.
