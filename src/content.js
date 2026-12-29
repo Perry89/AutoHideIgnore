@@ -616,25 +616,73 @@ function isIgnoredAuthorElement(el) {
     return ignoredUsernamesCache.has(username) || (id && ignoredUserIdsCache.has(id));
 }
 
-function hideHotDiscussionsFromIgnoredUsers() {
-    const hotItems = document.querySelectorAll(HOT_DISCUSSION_SELECTOR);
+const hiddenHotDiscussionDisplays = new WeakMap();
+let hotDiscussionPagePayload;
+let blockedHotDiscussionIds = new Set();
 
-    hotItems.forEach(item => {
-        const card = item.matches("a.item, .hot-discussions__item, .hot-discussion")
-            ? item
-            : item.closest("a.item, .hot-discussions__item, .hot-discussion") || item;
+function siteBlockedHotDiscussionIds() {
+    // FCBarca redacts blocked Hot entries to an empty body and a blank author.
+    // Use its explicit flag, rather than mistaking the resulting "@:" for X.
+    const payload = document.querySelector("[data-page]")?.getAttribute("data-page");
+    if (payload === hotDiscussionPagePayload) return blockedHotDiscussionIds;
+    hotDiscussionPagePayload = payload;
+    blockedHotDiscussionIds = new Set();
+    try {
+        const records = JSON.parse(payload || "{}").props?.hot_discussions;
+        if (Array.isArray(records)) {
+            records.forEach(record => {
+                if (record?.is_blocked === true && record.id != null) blockedHotDiscussionIds.add(String(record.id));
+            });
+        }
+    } catch (_) { /* Other site layouts can still be filtered from their DOM. */ }
+    return blockedHotDiscussionIds;
+}
+
+function filterHotDiscussions(hideXPosts) {
+    const siteBlockedIds = siteBlockedHotDiscussionIds();
+    const cards = new Set();
+    document.querySelectorAll(HOT_DISCUSSION_SELECTOR).forEach(item => {
+        const card = item.closest("a.item, .hot-discussions__item, .hot-discussion") || item;
+        // Discussion permalinks inside a regular comment are not sidebar cards.
+        if (card.closest(COMMENT_SELECTOR)) return;
+        if (!card.matches("a.item, .hot-discussions__item, .hot-discussion") && !card.querySelector("blockquote")) return;
+        cards.add(card);
+    });
+
+    cards.forEach(card => {
         const author =
             card.querySelector(".item__author .meta, .author__name, a[href*='/user/'], [href*='/user/']") ||
             card.querySelector(".item__author") ||
             card.querySelector("img[alt]")?.parentElement?.querySelector("span");
-
-        const quotedAuthor = (card.querySelector("blockquote p")?.textContent || "").trim().match(/^@([\p{L}\p{N}_.-]+)\s*:/u);
-        if (isIgnoredAuthorElement(author) || (quotedAuthor && ignoredUsernamesCache.has(normalizeUsername(quotedAuthor[1])))) {
-            card.dataset.laRamblaCleanerHotHidden = "true";
-            card.style.display = "none";
+        const preview = card.querySelector("blockquote");
+        const previewText = (preview?.textContent || "").trim();
+        const quotedAuthor = previewText.match(/^@([\p{L}\p{N}_.-]+)\s*:/u);
+        const target = card.matches("a[href]") ? card : card.querySelector("a[href]");
+        const href = target?.getAttribute("href") || "";
+        const commentId = href.match(/#comment-(\d+)/)?.[1] ||
+            href.match(/\/la-rambla\/(?:discussion\/|dyskusja-)(\d+)/)?.[1];
+        const source = commentId && document.getElementById(`comment-${commentId}`);
+        const emptyPreview = preview && /^@\s*:?\s*$/.test(previewText) &&
+            !preview.querySelector("img, picture, video, audio, iframe, embed, object, svg");
+        const blocked = isIgnoredAuthorElement(author) ||
+            (quotedAuthor && ignoredUsernamesCache.has(normalizeUsername(quotedAuthor[1]))) ||
+            (source && isSiteIgnoredComment(source)) ||
+            (emptyPreview && siteBlockedIds.has(commentId));
+        // X filtering changes only the complete card's visibility. Its original
+        // text, links and embed nodes remain intact when the option is disabled.
+        const previewUrls = previewText.match(/https?:\/\/[^\s<>"']+/g) || [];
+        const containsX = hideXPosts && (hasXPost(card, true) ||
+            (source && hasXPost(source)) ||
+            previewUrls.some(url => isXPostUrl(url.replace(/[.,;:!?)}\]]+$/, ""))));
+        if (blocked || containsX) {
+            if (!hiddenHotDiscussionDisplays.has(card)) hiddenHotDiscussionDisplays.set(card, card.style.display || "");
+            if (card.dataset.laRamblaCleanerHotHidden !== "true") card.dataset.laRamblaCleanerHotHidden = "true";
+            if (card.style.display !== "none") card.style.display = "none";
         } else if (card.dataset.laRamblaCleanerHotHidden) {
             delete card.dataset.laRamblaCleanerHotHidden;
-            card.style.display = "";
+            const display = hiddenHotDiscussionDisplays.get(card) || "";
+            if (card.style.display !== display) card.style.display = display;
+            hiddenHotDiscussionDisplays.delete(card);
         }
     });
 }
@@ -647,26 +695,30 @@ function ownCommentNode(comment, selector) {
 
 const borneoOriginalContents = new WeakMap();
 
-function hasXPost(comment) {
+function hasXPost(comment, standalone = false) {
+    const owns = node => node.closest(COMMENT_SELECTOR) === (standalone ? null : comment);
     const selectors = [
         ".twitter-tweet", ".twitter-tweet-rendered", "twitter-widget",
         'iframe[src^="https://platform.twitter.com/embed/"]',
         'iframe[src^="https://platform.x.com/embed/"]'
     ].join(",");
     // A post in a nested reply must not hide the parent comment.
-    if (ownCommentNode(comment, selectors)) return true;
+    if (Array.from(comment.querySelectorAll(selectors)).some(owns)) return true;
     // Firefox can replace the widget markup with its tracking-protection placeholder.
     // The post's permalink remains available, including before the widget loads.
     return Array.from(comment.querySelectorAll("a[href]")).some(link => {
-        if (link.closest(COMMENT_SELECTOR) !== comment) return false;
-        try {
-            const url = new URL(link.getAttribute("href"), "https://www.fcbarca.com");
-            return /^(www\.|mobile\.)?(twitter\.com|x\.com)$/i.test(url.hostname) &&
-                /^\/(?:[^/]+\/status|i\/web\/status)\/\d+(?:\/|$)/.test(url.pathname);
-        } catch {
-            return false;
-        }
+        return owns(link) && isXPostUrl(link.getAttribute("href"));
     });
+}
+
+function isXPostUrl(href) {
+    try {
+        const url = new URL(href, "https://www.fcbarca.com");
+        return /^(www\.|mobile\.)?(twitter\.com|x\.com)$/i.test(url.hostname) &&
+            /^\/(?:[^/]+\/status|i\/web\/status)\/\d+(?:\/|$)/.test(url.pathname);
+    } catch {
+        return false;
+    }
 }
 
 function renderBorneoCorrection(content, translation) {
@@ -932,7 +984,7 @@ async function processComments() {
             }
         });
 
-        hideHotDiscussionsFromIgnoredUsers();
+        filterHotDiscussions(hideXPosts);
     } catch (e) {
         console.warn("processComments crashed:", e);
     }
