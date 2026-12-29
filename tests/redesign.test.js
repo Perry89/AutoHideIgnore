@@ -174,3 +174,95 @@ test('Legacy distinguishes feed articles from centered article pages and refresh
     assert.equal(fixture.document.querySelector('article').hasAttribute('data-lrc-card'), false);
     assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-rambla'), false);
 });
+
+function hotCard(id, preview, extra = '') {
+    return `<a class="block border-b pb-4" href="/la-rambla/discussion/${id}" ${extra}><blockquote class="mb-3"><p>${preview}</p></blockquote><div class="counters">5 polubień · 27 odpowiedzi</div></a>`;
+}
+
+test('Hot X filtering restores real post content and embed nodes when disabled', async () => {
+    const fixture = setup(`<aside><div class="space-y-4">` +
+        hotCard(20, '<span>@Reader: </span>Pełna treść <twitter-widget>Post z X</twitter-widget>', 'style="display:flex"') +
+        hotCard(21, '<span>@Reader: </span>Zwykły wpis') +
+        hotCard(22, '<span>@Other: </span>https://x.com/club/status/123.') +
+        hotCard(23, '<span>@Other: </span><twitter-widget>Tweet</twitter-widget>') +
+        hotCard(24, '<span>@Other: </span>https://x.com/club') +
+        hotCard(25, '<span>@Other: </span>https://x.com.evil.test/club/status/123') +
+        hotCard(26, '<span>@: </span><img src="photo.jpg" alt="Zdjęcie">') + '</div></aside>', { hideXPostsEnabled: true });
+    const cards = [...fixture.document.querySelectorAll('aside a')];
+    const html = cards.map(card => card.innerHTML);
+    const embed = cards[3].querySelector('twitter-widget');
+    const originalXPost = cards[0].querySelector('twitter-widget');
+    await fixture.process();
+    for (const index of [0, 2, 3]) assert.equal(cards[index].style.display, 'none');
+    for (const index of [1, 4, 5, 6]) assert.notEqual(cards[index].style.display, 'none');
+    cards.forEach((card, i) => assert.equal(card.innerHTML, html[i]));
+    assert.equal(fixture.document.querySelectorAll('aside a').length, 7, 'React nodes stay attached');
+    fixture.values.hideXPostsEnabled = false;
+    await fixture.process();
+    assert.equal(cards[0].style.display, 'flex');
+    for (const index of [2, 3]) assert.equal(cards[index].style.display, '');
+    assert.equal(cards[3].querySelector('twitter-widget'), embed);
+    assert.equal(cards[0].querySelector('twitter-widget'), originalXPost);
+    assert.match(cards[0].textContent, /Pełna treść.*Post z X/);
+});
+
+test('Hot X filtering follows source posts without hiding parent discussions for an X reply or feed permalinks', async () => {
+    const fixture = setup(post(30, 'Reader', 'Opis <a href="https://twitter.com/club/status/123">Tweet</a>') +
+        post(31, 'Other', 'Zwykły rodzic', post(32, 'Reply', '<a href="https://x.com/club/status/456">Tweet</a>')) +
+        '<aside>' + hotCard(30, '<span>@Reader: </span>Opis bez adresu') +
+        hotCard(31, '<span>@Other: </span>Zwykły rodzic') +
+        hotCard(32, '<span>@Reply: </span>Odpowiedź bez adresu') + '</aside>', { hideXPostsEnabled: true });
+    const cards = [...fixture.document.querySelectorAll('aside a')];
+    await fixture.process();
+    assert.equal(cards[0].style.display, 'none');
+    assert.notEqual(cards[1].style.display, 'none');
+    assert.equal(cards[2].style.display, 'none');
+    assert.equal(fixture.document.getElementById('comment-31').style.display, '');
+    assert.notEqual(fixture.document.querySelector('#comment-31 a[href="/la-rambla/discussion/31"]').style.display, 'none');
+    fixture.values.hideXPostsEnabled = false;
+    await fixture.process();
+    cards.forEach(card => assert.notEqual(card.style.display, 'none'));
+});
+
+test('Hot X filtering restores reused cards and keeps independently blocked sources hidden', async () => {
+    const fixture = setup('<aside>' + hotCard(40, '<span>@Visible: </span>Tweet https://x.com/test/status/123') + hotCard(41, '<span>@: </span>') + '</aside>' +
+        '<div id="comment-41"><div>Post zablokowanego użytkownika</div><div>Odblokuj <button>@Blocked</button>, aby zobaczyć treść.</div></div>', { hideXPostsEnabled: true });
+    const cards = [...fixture.document.querySelectorAll('aside a')];
+    await fixture.process();
+    cards.forEach(card => assert.equal(card.style.display, 'none'));
+    cards[0].querySelector('p').textContent = '@Visible: Nowy zwykły wpis';
+    fixture.values.hideXPostsEnabled = false;
+    await fixture.process();
+    assert.equal(cards[0].style.display, '');
+    assert.equal(cards[1].style.display, 'none');
+    fixture.document.getElementById('comment-41').innerHTML = post(41, 'Blocked', 'Odblokowany').replace('id="comment-41"', 'id="unblocked-body"');
+    cards[1].querySelector('p').textContent = '@Blocked: Odblokowany';
+    await fixture.process();
+    assert.equal(cards[1].style.display, '');
+    fixture.values.hideXPostsEnabled = true;
+    cards[0].querySelector('p').textContent = '@Visible: Tweet https://x.com/test/status/123';
+    await fixture.process();
+    assert.equal(cards[0].style.display, 'none');
+});
+
+
+test('Hot blocked-user metadata hides redacted cards independently of X and refreshes after unblock', async () => {
+    const payload = { props: { hot_discussions: [{ id: 50, is_blocked: true }, { id: 51, is_blocked: false }] } };
+    const fixture = setup('<div id="app"></div><aside>' + hotCard(50, '<span>@: </span>') +
+        hotCard(51, '<span>@Reader: </span>Treść <twitter-widget>Oryginalny post X</twitter-widget>') + '</aside>', { hideXPostsEnabled: true });
+    const root = fixture.document.getElementById('app');
+    root.setAttribute('data-page', JSON.stringify(payload));
+    const cards = [...fixture.document.querySelectorAll('aside a')];
+    await fixture.process();
+    cards.forEach(card => assert.equal(card.style.display, 'none'));
+    fixture.values.hideXPostsEnabled = false;
+    await fixture.process();
+    assert.equal(cards[0].style.display, 'none', 'blocked placeholder must not reappear when X filtering is off');
+    assert.equal(cards[1].style.display, '');
+    assert.match(cards[1].textContent, /Treść.*Oryginalny post X/);
+    payload.props.hot_discussions[0].is_blocked = false;
+    root.setAttribute('data-page', JSON.stringify(payload));
+    cards[0].querySelector('p').textContent = '@Unblocked: Przywrócony wpis';
+    await fixture.process();
+    assert.equal(cards[0].style.display, '');
+});
