@@ -1,0 +1,61 @@
+@font-face {
+  font-family: Ubuntu;
+  src: url('../src/fonts/ubuntu-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --page: #f5f4f1;
+  --card: #fff;
+  --ink: #14213d;
+  --muted: #596173;
+  --line: #dedee3;
+  --accent: #a52c50;
+  --selected: #f7e8ee;
+  --track: #c7c9d0;
+  --focus: #2265c7;
+  font: 16px/1.35 Ubuntu, Arial, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { width: 400px; min-width: 400px; margin: 0; padding: 0; }
+/* Chromium injects a 75% body font into extension popups. Keep our readable size. */
+body { font: inherit; max-height: 600px; overflow-x: hidden; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 12px 18px 10px; border-bottom: 1px solid var(--line); }
+.brand-mark { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 10px; background: #14213d; color: #ffce58; font: bold 22px/1 Arial, sans-serif; letter-spacing: -2px; padding-right: 2px; }
+h1 { margin: 0; font-size: 22px; line-height: 1.2; letter-spacing: -.5px; }
+.brand p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+main { padding: 8px 16px 0; }
+section + section { margin-top: 8px; }
+h2 { margin: 0 0 7px 2px; font-size: 12px; line-height: 1.3; letter-spacing: 1.2px; text-transform: uppercase; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 1px 3px #14213d08; overflow: hidden; }
+.option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 9px 12px; cursor: pointer; font-size: 16px; }
+.option + .option { border-top: 1px solid var(--line); }
+.option > span { min-width: 0; }
+.option-title { display: block; font-weight: bold; }
+.description { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
+.legacy-option { min-height: 60px; }
+.switch { appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 42px; width: 42px; height: 24px; padding: 0; margin: 0; border: 1px solid transparent; border-radius: 20px; background: var(--track); cursor: pointer; transition: background .15s; }
+.switch::before { content: ''; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: transform .15s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::before { transform: translateX(18px); }
+input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.option:hover { background: var(--selected); }
+.category-hint { margin: 0; padding: 9px 10px 10px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+#categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 9px 10px; }
+.category-row { display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 6px; border: 1px solid var(--line); border-radius: 7px; cursor: pointer; font-size: 14px; white-space: nowrap; }
+.category-row:has(input:checked) { background: var(--selected); border-color: var(--accent); }
+.category-row:hover { border-color: var(--accent); }
+.category-row input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; width: 15px; height: 15px; flex: 0 0 15px; margin: 0; border: 1px solid var(--muted); border-radius: 4px; background: var(--card); cursor: pointer; }
+.category-row input:checked { background: var(--accent); border-color: var(--accent); }
+.category-row input:checked::before { content: ''; width: 7px; height: 4px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+footer { display: flex; align-items: center; gap: 8px; padding: 8px 18px 8px; color: var(--muted); font-size: 13px; }
+footer span { color: var(--accent); font-size: 20px; line-height: 1; }
+[hidden] { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  :root { --page: #151b29; --card: #202939; --ink: #f5f6fa; --muted: #bcc4d3; --line: #3b4658; --accent: #cf3e6a; --selected: #3a293c; --track: #687386; --focus: #8db9ff; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+@media (forced-colors: active) { .switch { border-color: ButtonText; } .switch::before { background: ButtonText; } .switch:checked { background: Highlight; } .category-row input:checked { background: Highlight; } }

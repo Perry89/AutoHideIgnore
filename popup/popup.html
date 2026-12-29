@@ -1,73 +1,46 @@
 <!DOCTYPE html>
-<html>
+<html lang="pl">
 <head>
   <meta charset="utf-8">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      padding: 10px;
-      min-width: 220px;
-    }
-    .category-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 6px;
-      text-transform: capitalize;
-    }
-
-    h3 {
-      margin: 0 0 12px;
-    }
-
-    hr {
-      border: 0;
-      border-top: 1px solid #ddd;
-      margin: 10px 0;
-    }
-  </style>
-  <style id="togglecss">
-    .toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 10px;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Rambla Cleaner — opcje</title>
+  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-
-  <h3>Wygląd</h3>
-  <label class="toggle-row" for="toggleLegacyMode">
-    <span>Legacy Mode</span>
-    <input type="checkbox" id="toggleLegacyMode" aria-describedby="legacyModeDescription">
-  </label>
-  <p id="legacyModeDescription" style="font-size:12px;line-height:1.4;color:#596273;margin:0 0 12px">Klasyczne menu i oddzielone karty wpisów. Obsługuje tryb jasny i ciemny.</p>
-  <hr>
-  <h3>Kategoryzacja</h3>
-
-<div class="toggle-row">
-  <span>Pokaż kategorie</span>
-  <input type="checkbox" id="toggleCategorization">
-</div>
-<div class="toggle-row">
-  <span>Ukryj wzmianki o zablokowanych</span>
-  <input type="checkbox" id="toggleMentionIgnore">
-</div>
-<label class="toggle-row" for="toggleBorneoTranslator">
-  <span>Borneo Tłumacz</span>
-  <input type="checkbox" id="toggleBorneoTranslator">
-</label>
-<label class="toggle-row" for="toggleHideXPosts">
-  <span>Ukryj komentarze z postami z X</span>
-  <input type="checkbox" id="toggleHideXPosts">
-</label>
-  <hr>
-
-  <div id="categories"></div>
-
+  <header class="brand">
+    <span class="brand-mark" aria-hidden="true">LC</span>
+    <div><h1>La Rambla Cleaner</h1><p>Twoja La Rambla, po Twojemu</p></div>
+  </header>
+  <main>
+    <section aria-labelledby="appearanceHeading">
+      <h2 id="appearanceHeading">Wygląd</h2>
+      <div class="card">
+        <label class="option legacy-option" for="toggleLegacyMode">
+          <span><span class="option-title">Legacy Mode</span><span class="description" id="legacyModeDescription">Klasyczny wygląd FCBarca</span></span>
+          <input class="switch" type="checkbox" role="switch" id="toggleLegacyMode" aria-describedby="legacyModeDescription">
+        </label>
+      </div>
+    </section>
+    <section aria-labelledby="filtersHeading">
+      <h2 id="filtersHeading">Filtry i narzędzia</h2>
+      <div class="card">
+        <label class="option" for="toggleMentionIgnore"><span>Ukryj wzmianki o zablokowanych</span><input class="switch" type="checkbox" role="switch" id="toggleMentionIgnore"></label>
+        <label class="option" for="toggleHideXPosts"><span>Ukryj posty z X</span><input class="switch" type="checkbox" role="switch" id="toggleHideXPosts"></label>
+        <label class="option" for="toggleBorneoTranslator"><span>Borneo Tłumacz</span><input class="switch" type="checkbox" role="switch" id="toggleBorneoTranslator"></label>
+      </div>
+    </section>
+    <section aria-labelledby="categoriesHeading">
+      <h2 id="categoriesHeading">Kategorie</h2>
+      <div class="card">
+        <label class="option" for="toggleCategorization"><span>Pokaż kategorie</span><input class="switch" type="checkbox" role="switch" id="toggleCategorization" aria-controls="categoryFilters"></label>
+        <div id="categoryFilters">
+          <p class="category-hint" id="categoryHint">Wybierz tematy, które chcesz ukryć.</p>
+          <div id="categories" role="group" aria-describedby="categoryHint" aria-label="Ukrywane kategorie"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><span aria-hidden="true">✓</span> Zmiany zapisują się automatycznie</footer>
   <script src="popup.js"></script>
 </body>
 </html>
