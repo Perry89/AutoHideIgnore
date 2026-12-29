@@ -40,3 +40,17 @@ test('Edge Legacy fonts and stadium resolve through chrome.runtime without dupli
     await context.processComments();
     assert.equal(document.documentElement.hasAttribute('data-lrc-legacy'), false);
 });
+
+test('Edge exposes Polish and English store metadata through localized manifest references', () => {
+    const manifest = JSON.parse(fs.readFileSync('manifest.edge.json'));
+    assert.equal(manifest.default_locale, 'pl');
+    for (const locale of ['pl', 'en_US']) {
+        const messages = JSON.parse(fs.readFileSync(`_locales/${locale}/messages.json`, 'utf8'));
+        for (const field of ['name', 'description']) {
+            const key = /^__MSG_(\w+)__$/.exec(manifest[field])?.[1];
+            assert.ok(key, `${field} must use a message reference`);
+            assert.ok(messages[key]?.message.trim(), `${locale}: ${key}`);
+            assert.ok(messages[key].message.length <= (field === 'name' ? 75 : 132));
+        }
+    }
+});

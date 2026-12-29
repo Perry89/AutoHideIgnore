@@ -10,6 +10,12 @@ const categories = [
     "muzyka"
 ];
 
+const categoryLabels = {
+    polityka: "Polityka", transfery: "Transfery", football: "Piłka nożna",
+    plotki: "Plotki", inny_sport: "Inny sport", gry: "Gry",
+    technologia: "Technologia", film: "Film", muzyka: "Muzyka"
+};
+
 const ext = typeof browser !== "undefined" ? browser : chrome;
 
 async function storageGet(key, fallback) {
@@ -78,6 +84,7 @@ function setMentionIgnoreEnabled(value) {
 
 async function render() {
     const container = document.getElementById("categories");
+    const categoryFilters = document.getElementById("categoryFilters");
     const categoryToggle = document.getElementById("toggleCategorization");
     const borneoToggle = document.getElementById("toggleBorneoTranslator");
     const mentionToggle = document.getElementById("toggleMentionIgnore");
@@ -113,7 +120,7 @@ async function render() {
     categoryToggle.checked = enabled;
     mentionToggle.checked = mentionEnabled;
     container.innerHTML = "";
-    container.style.display = enabled ? "block" : "none";
+    categoryFilters.hidden = !enabled;
 
     mentionToggle.onchange = async () => {
         await setMentionIgnoreEnabled(mentionToggle.checked);
@@ -122,7 +129,7 @@ async function render() {
 
     categoryToggle.onchange = async () => {
         await setCategorizationEnabled(categoryToggle.checked);
-        container.style.display = categoryToggle.checked ? "block" : "none";
+        categoryFilters.hidden = !categoryToggle.checked;
         await notifyContentScript();
     };
 
@@ -131,7 +138,7 @@ async function render() {
         row.className = "category-row";
 
         const name = document.createElement("span");
-        name.textContent = category;
+        name.textContent = categoryLabels[category] || category;
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
@@ -150,7 +157,7 @@ async function render() {
             await notifyContentScript();
         };
 
-        row.append(name, checkbox);
+        row.append(checkbox, name);
         container.appendChild(row);
     });
 }
