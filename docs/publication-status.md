@@ -10,7 +10,7 @@
 
 ## Version 2.4.22
 
-Prepared after the user reported broken Legacy Mode in Firefox mobile and requested continuing remaining submissions after fixing it. Browser manual testing and store work are blocked by automatic approval review: account usage limit, not a finding that the action is unsafe. Do not bypass the approval mechanism with another automation channel.
+Prepared after the user reported broken Legacy Mode in Firefox mobile and requested continuing remaining submissions after fixing it. Browser access recovered. Firefox responsive mobile checks are complete; see release-2.4.22.md. Store submissions are being resumed with rebuilt packages containing the fixes found during visual testing.
 
 Chrome 2.4.21 was already pending review; its Upload new package control was disabled. Re-read current status before attempting 2.4.22. Do not cancel a pending review without any required explicit user authorization. Firefox may allow a new version while an earlier one is pending; inspect the actual dashboard.
 
