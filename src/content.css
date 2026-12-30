@@ -570,3 +570,48 @@ html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] ~ div button {
     }
     html[data-lrc-legacy] nav[aria-label*="mobil" i] a { color: #fff; min-height: 44px; }
 }
+
+/* The live mobile page paints a section above main's background and uses a
+   separate community launcher instead of the desktop sidebar. */
+@media (max-width: 767px) {
+    html[data-lrc-legacy][data-lrc-rambla] #app > div:has(> main),
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-section] {
+        background: transparent !important;
+    }
+    html[data-lrc-legacy][data-lrc-rambla] button[aria-controls="la-rambla-sidebar-modal"] {
+        padding: 14px;
+        border: 1px solid #ffffff26;
+        border-radius: 6px;
+        background: var(--lrc-legacy-navy) !important;
+        color: #fff !important;
+    }
+    html[data-lrc-legacy][data-lrc-rambla] button[aria-controls="la-rambla-sidebar-modal"] span {
+        color: #fff;
+        mask-image: none !important;
+    }
+    html[data-lrc-legacy][data-lrc-rambla] button[aria-controls="la-rambla-sidebar-modal"] .text-brand-yellow {
+        color: #ffd35a;
+    }
+    html[data-lrc-legacy][data-lrc-rambla] button[aria-controls="la-rambla-sidebar-modal"]::after,
+    html[data-lrc-legacy][data-lrc-rambla] button[aria-controls="la-rambla-sidebar-modal"] span::after {
+        background: none !important;
+    }
+    html[data-lrc-legacy] nav[aria-label="Nawigacja dolna"] {
+        border-top: 1px solid #ffffff26;
+        background: var(--lrc-legacy-navy) !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+}
+
+@media (max-width: 767px) {
+    html[data-lrc-legacy][data-lrc-rambla] .feed-items > div > div:has(> .ad-rambla-feed:empty) {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    html[data-lrc-legacy][data-lrc-rambla] main [class~="-mx-4"]:has(textarea) {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
