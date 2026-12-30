@@ -15,3 +15,17 @@ Prepared after the user reported broken Legacy Mode in Firefox mobile and reques
 Chrome 2.4.21 was already pending review; its Upload new package control was disabled. Re-read current status before attempting 2.4.22. Do not cancel a pending review without any required explicit user authorization. Firefox may allow a new version while an earlier one is pending; inspect the actual dashboard.
 
 The 2.4.22 source and packages include all earlier fixes. Edge must retain both locales. Never upload archives from dist/hold-2.4.21-menu-only. All configured archives and local translation configuration remain git-ignored.
+
+### Confirmed 2.4.22 submission results
+
+- Firefox: Version Submitted confirmation observed. Version ID 6956593. Validator: no errors or warnings; desktop and Android compatibility checked. Review notes contain source commit 5013792, all 48 tests and the responsive-test limitation.
+- Opera: explicit message “La Rambla Cleaner v2.4.22 was submitted. Awaiting moderation.” observed on December 30, 2026 at 21:11:18 UTC. Package 310080. Copied 2.4.21 metadata and updated build/reviewer instructions to 2.4.22 and source commit 5013792.
+- Chrome: 2.4.22 submitted after user completed Google sign-in. Explicit “Your extension was submitted for review” confirmation observed, followed by Pending review. Draft version 2.4.22, CRX revision 00019. Automatic publication after approval selected. Polish release details added to the existing store description.
+- Edge: 2.4.22 submitted in Google Chrome, as requested by the user to avoid the Firefox work-account session. Confirmed publishing account wboczarski@outlook.com. Package verification complete; Polish and English (United States) listings both Complete. Final dashboard shows UPDATE — Version 2.4.22 — In review, with both languages. Existing live version remains 2.4.20 until approval. Certification instructions included source commit, testing steps and the responsive-test limitation.
+
+### Final archive checksums
+
+- la-rambla-cleaner-chrome-2.4.22.zip: 232cbe22f7412f242c209d7e687cb50bc337b56b6b78ee08b56e22064b21db76
+- la-rambla-cleaner-firefox-2.4.22.xpi: 603f199b0a98ebe201aae78c291a6a08228cd77ffd555a616a9cbe3b7ac02007
+- la-rambla-cleaner-opera-2.4.22.zip: 232cbe22f7412f242c209d7e687cb50bc337b56b6b78ee08b56e22064b21db76
+- la-rambla-cleaner-edge-2.4.22.zip: 4e4467faf9c527561a8863b55a12949057f621852ae6d4648820cf9b48ff2e63
