@@ -429,3 +429,144 @@ html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] ~ div button {
         gap: 30px;
     }
 }
+
+
+/* Mobile Legacy: the same navy / burgundy / stadium identity, with a
+   two-row touch navigation and single-column cards instead of desktop sizing. */
+@media (max-width: 767px) {
+    html[data-lrc-legacy] [data-site-header] .container,
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-container] {
+        width: 100%;
+        min-width: 0;
+        padding-inline: 10px;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: minmax(48px, auto) auto;
+        align-items: center;
+        gap: 8px;
+        height: auto !important;
+        padding: 8px 0 0 !important;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) > div:first-child {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+    }
+    html[data-lrc-legacy] [data-site-header] .logo-wrapper a {
+        font-size: clamp(20px, 6vw, 28px);
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    html[data-lrc-legacy] [data-site-header] .logo-wrapper :is(img, svg) {
+        width: clamp(104px, 32vw, 144px);
+        max-width: 100%;
+        height: auto;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) > div:last-child {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        gap: 4px;
+        min-width: 0;
+        margin-left: 0;
+    }
+    html[data-lrc-legacy] [data-site-header] .container > div:has(> nav[aria-label="Menu główne"]) > div:last-child > :is(a, button) {
+        min-width: 36px;
+        min-height: 40px;
+        padding: 6px;
+    }
+    /* The main links are directly visible, so their hamburger is redundant. */
+    html[data-lrc-legacy] [data-site-header] button[aria-label="Menu"] { display: none; }
+    html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] {
+        display: grid !important;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        border-radius: 4px 4px 0 0;
+        overflow: hidden;
+    }
+    html[data-lrc-legacy] [data-site-header] nav[aria-label="Menu główne"] > a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 44px;
+        padding: 8px 6px;
+        font-size: 16px;
+        line-height: 1.25;
+        color: #fff;
+        white-space: normal;
+        text-align: center;
+        border-bottom: 1px solid #ffffff1a;
+    }
+    /* A fixed backdrop avoids background-size:cover stretching across a long
+       mobile feed until the stadium is no longer recognisable. */
+    html[data-lrc-legacy][data-lrc-rambla] body {
+        position: relative;
+        isolation: isolate;
+        background: var(--lrc-legacy-navy);
+    }
+    html[data-lrc-legacy][data-lrc-rambla] body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--lrc-legacy-navy) var(--lrc-stadium, none) center top / cover no-repeat;
+    }
+    html[data-lrc-legacy][data-lrc-rambla] main {
+        background: transparent !important;
+        min-width: 0;
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-section] { padding-top: 16px !important; }
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-hero] { margin-bottom: 14px !important; }
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-columns] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px;
+        min-width: 0;
+    }
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-sidebar] > div {
+        padding: 16px;
+        border-radius: 6px;
+    }
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-sidebar] h3 { font-size: 26px; }
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-feed-panel] { width: 100%; min-width: 0; }
+    html[data-lrc-legacy][data-lrc-rambla] [data-lrc-row] { margin-bottom: 12px; }
+    html[data-lrc-legacy] [data-lrc-card] { min-width: 0; overflow-wrap: anywhere; }
+    html[data-lrc-legacy] [data-lrc-card="top"],
+    html[data-lrc-legacy] [data-lrc-card="article"] { width: 100%; padding: 12px; margin-bottom: 12px; }
+    html[data-lrc-legacy] [data-lrc-card] > .contents > .flex {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        align-items: start;
+        gap: 10px;
+    }
+    html[data-lrc-legacy] [data-lrc-card] > .contents > .flex > a img { width: 32px; height: 32px; }
+    html[data-lrc-legacy] [data-lrc-card="reply"] > .contents > .flex { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; }
+    html[data-lrc-legacy] [data-lrc-card="reply"] > .contents > .flex > a img { width: 28px; height: 28px; }
+    html[data-lrc-legacy] [data-lrc-thread] { margin-left: 0 !important; padding-left: 8px !important; }
+    html[data-lrc-legacy] [data-lrc-meta],
+    html[data-lrc-legacy] [data-lrc-meta] > .flex { min-width: 0; flex-wrap: wrap; column-gap: 6px; row-gap: 4px; }
+    html[data-lrc-legacy] [data-lrc-card] a.font-semibold[href*="/users/"] { font-size: 18px; line-height: 1.35; }
+    html[data-lrc-legacy] [data-lrc-meta] time[data-lrc-date] { font-size: 12px; }
+    html[data-lrc-legacy] [data-lrc-meta] time[data-lrc-date]::before { content: none; }
+    html[data-lrc-legacy] [data-lrc-content] { min-width: 0; overflow-wrap: anywhere; }
+    html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] p.font-reading { font-size: 16px; line-height: 1.6; }
+    html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] :is(img, video, iframe) { max-width: 100%; }
+    html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] ~ div { flex-wrap: wrap; gap: 8px; }
+    html[data-lrc-legacy] [data-lrc-card] [data-lrc-content] ~ div button { min-height: 44px; font-size: 14px; }
+    html[data-lrc-legacy] nav[aria-label*="mobil" i] {
+        background: var(--lrc-legacy-burgundy) !important;
+        color: #fff;
+        border-top: 1px solid #ffffff26;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html[data-lrc-legacy] nav[aria-label*="mobil" i] a { color: #fff; min-height: 44px; }
+}

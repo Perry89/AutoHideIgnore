@@ -1,6 +1,6 @@
 {
   "name": "la-rambla-cleaner-firefox",
-  "version": "2.4.21",
+  "version": "2.4.22",
   "description": "Firefox extension for hiding blocked users and filtering fcbarca.com comment categories.",
   "private": true,
   "scripts": {

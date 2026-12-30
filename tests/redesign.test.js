@@ -11,10 +11,10 @@ function post(id, user, text, replies = '') {
     <div class="mb-2 flex"><div class="flex"><div class="relative"><a class="font-semibold" href="/users/${user}">${user}</a></div><div><a href="/la-rambla/discussion/${id}"><time>1 min temu</time></a></div></div><button aria-label="Więcej"></button></div>
     <div><div class="overflow-hidden"><p class="font-reading">${text}</p></div></div></div></div></div>${replies}</div>`;
 }
-function setup(html, settings = {}) {
+function setup(html, settings = {}, api = "chrome") {
     const { document } = parseHTML(`<html><body>${html}</body></html>`);
     const values = { borneoTranslatorEnabled: true, ...settings };
-    const context = vm.createContext({ document, URL, console, chrome: {
+    const context = vm.createContext({ document, URL, console, [api]: {
         runtime: { id: 'test', sendMessage: async () => ({ translation: 'Poprawiony tekst @Test' }) },
         storage: { local: { get: async key => ({ [key]: values[key] }), set: async data => Object.assign(values, data) } }
     }});
@@ -265,4 +265,41 @@ test('Hot blocked-user metadata hides redacted cards independently of X and refr
     cards[0].querySelector('p').textContent = '@Unblocked: Przywrócony wpis';
     await fixture.process();
     assert.equal(cards[0].style.display, '');
+});
+
+
+for (const api of ['browser', 'chrome']) {
+    test(`mobile Legacy keeps compact-heading feed text visible and finds a reordered sidebar (${api})`, async () => {
+        const fixture = setup(`<header data-site-header><div><div class="container"><div><div class="logo-wrapper">Logo</div><nav aria-label="Menu główne"><a href="/la-rambla">La Rambla</a></nav><div><button aria-label="Menu">Menu</button></div></div></div></div></header>
+            <main><div class="container"><h1>La Rambla</h1><div class="grid"><section id="mobile-feed"><div><div class="feed-items"><div class="flex flex-col"><div class="py-8">${post(60, 'Reader', 'Treść wpisu na telefonie', post(61, 'Reply', 'Odpowiedź'))}</div></div></div></div></section><aside id="mobile-sidebar"><div><h3>Gorące dyskusje</h3></div></aside></div></div></main>`, { legacyModeEnabled: true }, api);
+        fixture.document.body.setAttribute('data-lrc-hero', '');
+        fixture.document.getElementById('mobile-feed').setAttribute('data-lrc-sidebar', '');
+        const feed = fixture.document.querySelector('.feed-items');
+        const paragraph = fixture.document.querySelector('#comment-60 p');
+        const reply = fixture.document.getElementById('comment-61');
+        const menuLink = fixture.document.querySelector('nav a');
+        await fixture.process();
+        assert.ok(fixture.document.documentElement.hasAttribute('data-lrc-rambla'));
+        assert.equal(feed.closest('[data-lrc-hero]'), null, 'hero styling must never cover the feed');
+        assert.equal(fixture.document.body.hasAttribute('data-lrc-hero'), false);
+        assert.ok(fixture.document.getElementById('mobile-sidebar').hasAttribute('data-lrc-sidebar'));
+        assert.equal(fixture.document.getElementById('mobile-feed').hasAttribute('data-lrc-sidebar'), false);
+        assert.equal(fixture.document.querySelector('#comment-60 p'), paragraph);
+        assert.equal(paragraph.textContent, 'Treść wpisu na telefonie');
+        assert.equal(reply.getAttribute('data-lrc-card'), 'reply');
+        assert.equal(fixture.document.querySelector('nav a'), menuLink, 'navigation handlers stay attached');
+        fixture.values.legacyModeEnabled = false;
+        await fixture.process();
+        assert.equal(fixture.document.documentElement.hasAttribute('data-lrc-legacy'), false);
+        assert.equal(fixture.document.querySelector('#comment-60 p'), paragraph);
+    });
+}
+
+test('mobile discussion routes enable Legacy styling without a linked page title', async () => {
+    const fixture = setup(`<main><h1>Dyskusja</h1>${post(70, 'Reader', 'Wpis w dyskusji')}</main>`, { legacyModeEnabled: true }, 'browser');
+    fixture.context.location = { pathname: '/la-rambla/discussion/70' };
+    await fixture.process();
+    assert.ok(fixture.document.documentElement.hasAttribute('data-lrc-rambla'));
+    assert.equal(fixture.document.querySelector('#comment-70').getAttribute('data-lrc-card'), 'top');
+    assert.equal(fixture.document.querySelector('#comment-70').closest('[data-lrc-hero]'), null);
 });
