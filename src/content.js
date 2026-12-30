@@ -868,22 +868,37 @@ function applyLegacyMode(enabled) {
     // Mark the reading layout separately from article previews in the wall.
     const articlePage = main.querySelector("article:has(h1)");
     mark(articlePage?.firstElementChild, "article-layout");
-    const rambla = Boolean(main.querySelector('h1 a[href="/la-rambla"]'));
+    const feed = main.querySelector(".feed-items");
+    const path = typeof location === "undefined" ? "" : location.pathname;
+    const rambla = /^\/la-rambla(?:\/|$)/.test(path) ||
+        Boolean(main.querySelector('h1 a[href="/la-rambla"]')) || Boolean(feed && !articlePage);
     root.toggleAttribute("data-lrc-rambla", rambla);
     if (rambla) {
         const heading = main.querySelector("h1");
-        const container = heading?.closest(".container");
+        const container = heading?.closest(".container") || feed?.closest(".container");
         mark(container, "container");
         mark(container?.parentElement, "section");
-        mark(heading?.parentElement?.parentElement?.parentElement, "hero");
-        const feed = main.querySelector(".feed-items");
+        // Mobile has a shallower title wrapper. Never mark main/html or a
+        // wrapper containing the feed: hero rules hide its descriptive text.
+        const candidates = [heading?.parentElement?.parentElement?.parentElement, heading?.parentElement];
+        const hero = candidates.find(node => node && node !== main && node !== container &&
+            main.contains(node) && (!feed || !node.contains(feed)));
+        document.querySelectorAll("[data-lrc-hero]").forEach(node => {
+            if (node !== hero) node.removeAttribute("data-lrc-hero");
+        });
+        mark(hero, "hero");
         const grid = feed?.closest(".grid") || container?.querySelector(".grid");
+        const sidebar = grid && Array.from(grid.children).find(node =>
+            !node.contains(feed) && (node.tagName === "ASIDE" ||
+                (node.querySelector("h3") && !node.querySelector(COMMENT_SELECTOR))));
         const panel = feed?.parentElement?.parentElement;
-        if (panel && panel !== grid && panel.contains(feed)) mark(panel, "feed-panel");
-        if (grid && grid.querySelector(COMMENT_SELECTOR)) {
-            mark(grid, "columns");
-            mark(grid.firstElementChild, "sidebar");
-        }
+        if (panel && panel !== grid && main.contains(panel) && panel.contains(feed) &&
+            !panel.contains(heading) && (!sidebar || !panel.contains(sidebar))) mark(panel, "feed-panel");
+        if (grid && grid.querySelector(COMMENT_SELECTOR)) mark(grid, "columns");
+        document.querySelectorAll("[data-lrc-sidebar]").forEach(node => {
+            if (node !== sidebar) node.removeAttribute("data-lrc-sidebar");
+        });
+        mark(sidebar, "sidebar");
         const editor = main.querySelector("textarea:not([disabled])");
         const editorBox = editor?.closest('[class*="focus-within:"]');
         // The text overlay and textarea must retain matching geometry and colors.
